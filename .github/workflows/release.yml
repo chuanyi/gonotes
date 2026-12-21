@@ -1,0 +1,71 @@
+name: Draft Windows release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+  package:
+    needs: checks
+    runs-on: windows-latest
+    timeout-minutes: 30
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go-notes-app/go.mod
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare browser extension
+        working-directory: go-notes-web-clipper
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm ci
+          npm run build
+      - name: Build and verify update
+        shell: pwsh
+        env:
+          MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
+          UPDATE_PUBLIC_KEY: ${{ vars.MYGO_UPDATER_PUBLIC_KEY }}
+        run: |
+          ./go-notes-app/scripts/package.ps1 -Repository $env:GITHUB_REPOSITORY -Tag $env:GITHUB_REF_NAME -PublicKey $env:UPDATE_PUBLIC_KEY -Output ./build/assets
+      - name: Compare installer, portable and update payloads
+        shell: pwsh
+        run: python go-notes-app/scripts/check-packages.py ./build/assets ($env:GITHUB_REF_NAME.Substring(1)) --signed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: build/assets/
+          if-no-files-found: error
+          retention-days: 3
+  draft:
+    needs: package
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-assets
+          path: assets
+      - name: Create an unpublished draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $tag = $env:GITHUB_REF_NAME
+          $notes = (Get-Content assets/update-windows-amd64.json -Raw | ConvertFrom-Json).notes
+          $notes | Set-Content notes.md -Encoding utf8NoBOM
+          $files = (Get-ChildItem assets -File).FullName
+          $flags = @('--draft','--verify-tag')
+          if ($tag.Contains('-')) { $flags += '--prerelease' }
+          gh release create $tag --repo $env:GITHUB_REPOSITORY --title "GoNotes $tag" --notes-file notes.md @flags @files

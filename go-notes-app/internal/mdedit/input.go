@@ -1,0 +1,939 @@
+package mdedit
+
+import (
+	"time"
+
+	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/ui/markdown/parser"
+
+	"go-notes-app/locales"
+)
+
+// input takes the editor's input as it comes: keys, text typed, the edit
+// commands of the menus, and the pointer.
+func (e *Editor) input(ev ui.InputEvent) bool {
+	defer e.invalidate()
+	switch ev.Kind {
+	case ui.InputKeyDown:
+		if e.key(ev.Key, ev.Mods) {
+			e.blinkStart = time.Now()
+			return true
+		}
+		return false
+	case ui.InputText:
+		if ev.Text == "" {
+			return false
+		}
+		e.compose, e.composing = "", false
+		e.typeText(ev.Text)
+		e.finishSourceMode()
+		e.blinkStart = time.Now()
+		return true
+	case ui.InputCompose:
+		e.compose = ev.Text
+		n := ui.UTF16Len(ev.Text)
+		c := min(ui.UTF16Len(string([]rune(ev.Text)[:min(ev.Caret, len([]rune(ev.Text)))])), n)
+		e.composeSel = ui.TextInputRange{Start: c, End: c}
+		e.composing = ev.Text != ""
+		e.finishSourceMode()
+		return true
+	case ui.InputCommand:
+		return e.command(ev.Text)
+	case ui.InputPointerDown:
+		return e.press(ev)
+	case ui.InputPointerMove:
+		return e.drag(ev)
+	case ui.InputScroll:
+		return e.scrollDiagram(ev)
+	case ui.InputPointerUp:
+		if e.diagPan != nil {
+			e.diagPan = nil
+			return true
+		}
+		if e.diagDrag != nil {
+			e.diagDrag = nil
+			return true
+		}
+		if e.dragging {
+			e.dragging = false
+			if e.frozen {
+				e.frozen = false
+				e.caret = e.normalize(e.caret, 1)
+			}
+			return true
+		}
+		return false
+	}
+	return false
+}
+
+// command runs an edit command of the menus.
+func (e *Editor) command(cmd string) bool {
+	if e.sourceMode {
+		switch cmd {
+		case "bold", "italic", "underline", "strikethrough":
+			return false
+		}
+	}
+	switch cmd {
+	case "copy":
+		e.Copy()
+	case "cut":
+		e.Cut()
+	case "paste":
+		e.Paste(false)
+	case "pasteAndMatchStyle":
+		e.Paste(true)
+	case "selectAll":
+		e.SelectAll()
+	case "undo":
+		e.Undo()
+	case "redo":
+		e.Redo()
+	case "delete":
+		e.deleteSelection()
+	case "bold":
+		e.ToggleBold()
+	case "italic":
+		e.ToggleItalic()
+	case "underline":
+		e.ToggleUnderline()
+	case "strikethrough":
+		e.ToggleStrike()
+	default:
+		return false
+	}
+	return true
+}
+
+// SelectAll selects the whole document.
+func (e *Editor) SelectAll() {
+	e.dropPhantom()
+	e.anchor, e.caret = 0, len(e.src)
+	e.wantReveal = false
+	e.invalidate()
+}
+
+// key handles a key pressed, and reports whether it took it.
+func (e *Editor) key(key ui.Key, mods ui.Modifiers) bool {
+	shift := mods&ui.Shift != 0
+	m := mods &^ ui.Shift
+	word := (isMac && m == ui.Alt) || (!isMac && m == ui.Ctrl)
+	if m == ui.Cmd || m == ui.Cmd|ui.Alt {
+		if e.shortcut(key, shift, m&ui.Alt != 0) {
+			return true
+		}
+	}
+	switch key {
+	case ui.KeyLeft, ui.KeyRight:
+		dir := 1
+		if key == ui.KeyLeft {
+			dir = -1
+		}
+		switch {
+		case isMac && m == ui.Cmd:
+			s, z := e.lineEdges(e.caret)
+			if dir < 0 {
+				e.setCaret(s, shift)
+			} else {
+				e.setCaret(z, shift)
+			}
+		case word:
+			e.setCaret(e.step(e.caret, dir, true), shift)
+		case m != 0:
+			return false
+		case e.anchor != e.caret && !shift:
+			a, z := e.selection()
+			if dir < 0 {
+				e.setCaret(a, false)
+			} else {
+				e.setCaret(z, false)
+			}
+		default:
+			e.setCaret(e.step(e.caret, dir, false), shift)
+		}
+		e.hasGoal = false
+		e.upstream = false
+		return true
+	case ui.KeyUp, ui.KeyDown:
+		dir := 1
+		if key == ui.KeyUp {
+			dir = -1
+		}
+		if isMac && m == ui.Cmd {
+			if dir < 0 {
+				e.setCaret(e.firstStop(), shift)
+			} else {
+				e.setCaret(e.lastStop(), shift)
+			}
+			return true
+		}
+		if m != 0 {
+			return false
+		}
+		e.vertical(dir, shift)
+		return true
+	case ui.KeyHome, ui.KeyEnd:
+		if m == ui.Ctrl || m == ui.Cmd {
+			if key == ui.KeyHome {
+				e.setCaret(e.firstStop(), shift)
+			} else {
+				e.setCaret(e.lastStop(), shift)
+			}
+			return true
+		}
+		s, z := e.lineEdges(e.caret)
+		if key == ui.KeyHome {
+			e.setCaret(s, shift)
+			e.upstream = false
+		} else {
+			e.setCaret(z, shift)
+			e.upstream = true
+		}
+		e.hasGoal = false
+		return true
+	case ui.KeyPageUp, ui.KeyPageDown:
+		e.page(key == ui.KeyPageDown, shift)
+		return true
+	case ui.KeyBackspace:
+		if isMac && m == ui.Cmd {
+			s, _ := e.lineEdges(e.caret)
+			if s < e.caret {
+				e.anchor = s
+				e.deleteSelection()
+			}
+			return true
+		}
+		e.backspace(word)
+		return true
+	case ui.KeyDelete:
+		e.deleteForward(word)
+		return true
+	case ui.KeyEnter:
+		if m == ui.Cmd {
+			if t, r, c := e.cellPos(e.caret); t != nil {
+				e.insertRow(t, r, c)
+				return true
+			}
+			return false
+		}
+		if m != 0 {
+			return false
+		}
+		e.enter(shift)
+		return true
+	case ui.KeyTab:
+		if e.inline || m != 0 {
+			return false
+		}
+		return e.tab(shift)
+	case ui.KeyEscape:
+		if e.anchor != e.caret {
+			e.anchor = e.caret
+			return true
+		}
+		return false
+	}
+	return false
+}
+
+// shortcut runs the editor's own shortcut of Cmd (Ctrl) with key.
+func (e *Editor) shortcut(key ui.Key, shift, alt bool) bool {
+	if e.sourceMode && (alt || key != ui.KeyZ && key != ui.KeyY && key != ui.KeyA && key != ui.KeyC && key != ui.KeyX && key != ui.KeyV) {
+		return false
+	}
+	if alt {
+		// Cmd+Alt (Ctrl+Alt): the blocks, and strikethrough as Typora's
+		// Alt+Shift+5.
+		switch {
+		case key == ui.KeyX && !shift && !e.inline:
+			e.ToggleList("- [ ]")
+		case key == ui.KeyC && !shift && !e.inline:
+			e.InsertCodeBlock()
+		case key == ui.KeyT && !shift && !e.inline:
+			e.InsertTable(3, 3)
+		case key == ui.Key5 && shift:
+			e.ToggleStrike()
+		default:
+			return false
+		}
+		return true
+	}
+	switch {
+	case key == ui.KeyZ && !shift:
+		e.Undo()
+	case key == ui.KeyZ && shift, key == ui.KeyY && !isMac:
+		e.Redo()
+	case key == ui.KeyA && !shift:
+		e.SelectAll()
+	case key == ui.KeyC:
+		e.copy(shift)
+	case key == ui.KeyX && !shift:
+		e.Cut()
+	case key == ui.KeyV:
+		e.Paste(shift)
+	case key == ui.KeyT && !shift && !e.inline:
+		e.InsertTable(3, 3)
+	case key == ui.KeyBackspace && shift:
+		if t, _, _ := e.cellPos(e.caret); t == nil {
+			return false
+		}
+		e.TableCommand("deleteRow")
+	case key == ui.KeyI && shift && !e.inline:
+		e.InsertImage("")
+	case key == ui.KeyB && !shift:
+		e.ToggleBold()
+	case key == ui.KeyI && !shift:
+		e.ToggleItalic()
+	case key == ui.KeyU && !shift:
+		e.ToggleUnderline()
+	case key == ui.KeyE && !shift, key == ui.KeyBackquote && shift:
+		e.ToggleCode()
+	case key == ui.KeyX && shift:
+		e.ToggleStrike()
+	case key == ui.KeyH && shift:
+		e.ToggleHighlight()
+	case key == ui.KeyBackslash && !shift:
+		e.ClearInlineStyles()
+	case key == ui.KeyK && !shift:
+		e.InsertLink()
+	case key == ui.KeyD && !shift:
+		a, z := e.wordRangeAt(e.caret)
+		e.Select(a, z)
+	case key >= ui.Key0 && key <= ui.Key6 && !shift && !e.inline:
+		e.SetHeading(int(key - ui.Key0))
+	case key == ui.KeyEqual && !shift && !e.inline:
+		e.ShiftHeading(1)
+	case key == ui.KeyMinus && !shift && !e.inline:
+		e.ShiftHeading(-1)
+	case key == ui.KeyQ && shift && !e.inline:
+		e.ToggleQuote()
+	case key == ui.KeyBracketLeft && shift && !e.inline:
+		e.ToggleList("1.")
+	case key == ui.KeyBracketRight && shift && !e.inline:
+		e.ToggleList("-")
+	case key == ui.KeyK && shift && !e.inline:
+		e.InsertCodeBlock()
+	case key == ui.KeyM && shift && !e.inline:
+		e.InsertMathBlock()
+	case key == ui.KeyEnter && !shift:
+		if t, r, c := e.cellPos(e.caret); t != nil {
+			e.insertRow(t, r, c)
+		} else if l := e.unitAt(e.caret); l != nil && l.kind == kMath {
+			e.finishMath(l)
+		} else {
+			return false
+		}
+	default:
+		return false
+	}
+	return true
+}
+
+// page moves the caret a view's height up or down.
+func (e *Editor) page(down bool, extend bool) {
+	r, ok := e.caretRect(e.caret)
+	if !ok {
+		return
+	}
+	if !e.hasGoal {
+		e.goalX, e.hasGoal = r.X, true
+	}
+	h := max(e.viewH-e.lk.size*3, e.lk.size*3)
+	y := r.Y + r.H/2 - h
+	if down {
+		y = r.Y + r.H/2 + h
+	}
+	off := e.hitTest(e.goalX, y)
+	g := e.goalX
+	e.setCaretAtPoint(off, y, extend)
+	e.goalX, e.hasGoal = g, true
+	if down {
+		e.scroll.Y += h
+	} else {
+		e.scroll.Y = max(e.scroll.Y-h, 0)
+	}
+}
+
+// press takes a press of the pointer: it puts the caret there, selects
+// the word of a double click and the block of a triple one, and starts a
+// drag selecting from there; it checks a task's box, opens a link
+// Cmd-clicked and goes to a code block's language.
+func (e *Editor) press(ev ui.InputEvent) bool {
+	if ev.Button == 1 {
+		e.layoutIfNeeded()
+		off := e.hitTest(ev.X, ev.Y)
+		a, z := e.selection()
+		if off < a || off > z {
+			e.setCaret(off, false)
+		}
+		return false
+	}
+	if ev.Button != 0 {
+		return false
+	}
+	e.layoutIfNeeded()
+	x, y := ev.X, ev.Y
+	if l, v, box, contentW, ok := e.diagramBarAt(x, y); ok {
+		e.pressDiagramBar(l, v, box, contentW, x, y)
+		return true
+	}
+	if it, ok := e.taskBoxAt(x, y); ok {
+		e.toggleTaskAt(it)
+		return true
+	}
+	if l := e.diagramToggleAt(x, y); l != nil {
+		e.toggleDiagramSource(l)
+		return true
+	}
+	if l := e.codeLabelAt(x, y); l != nil {
+		e.setCaret(l.infoEnd, false)
+		return true
+	}
+	// A diagram is an object of its own: dragging it pans it, and a press
+	// without a drag leaves the source alone. Its corner control is the way
+	// in to edit it.
+	if l, _, ok := e.diagramBodyAt(x, y); ok {
+		e.diagPan = &diagPan{leaf: l, start: x, from: l.view.diagX}
+		e.cursor = ui.CursorGrabbing
+		e.invalidate()
+		return true
+	}
+	off := e.hitTest(x, y)
+	if ev.Mods&ui.Cmd != 0 {
+		if label := e.footnoteAt(off); label != "" {
+			e.followFootnote(label, off)
+			return true
+		}
+		if url := e.linkAt(off); url != "" {
+			if e.opts.OnLink != nil {
+				e.opts.OnLink(url)
+			}
+			return true
+		}
+	}
+	// Below the last leaf, a paragraph comes after a block that is not
+	// text.
+	if len(e.leaves) > 0 && ev.Clicks <= 1 && ev.Mods&ui.Shift == 0 {
+		last := e.leaves[len(e.leaves)-1]
+		if y > last.y+last.h+e.lk.size*0.5 && e.phantomAtEdge(len(e.leaves)-1, 1) {
+			return true
+		}
+	}
+	e.dragging = true
+	e.hasGoal = false
+	switch {
+	case ev.Clicks >= 3:
+		a, z := e.blockRangeAt(off)
+		e.dropPhantom()
+		e.anchor, e.caret = a, z
+		e.dragUnit, e.dragFrom = 2, [2]int{a, z}
+	case ev.Clicks == 2:
+		a, z := e.wordRangeAt(off)
+		e.dropPhantom()
+		e.anchor, e.caret = a, z
+		e.dragUnit, e.dragFrom = 1, [2]int{a, z}
+	default:
+		extend := ev.Mods&ui.Shift != 0
+		e.setCaretAtPoint(off, y, extend)
+		e.dragUnit, e.dragFrom = 0, [2]int{e.anchor, e.anchor}
+	}
+	e.frozen, e.frozenAt = true, e.caret
+	e.blinkStart = time.Now()
+	return true
+}
+
+// drag extends the selection to the pointer, by the unit the press chose,
+// or drags a diagram's scroll bar.
+func (e *Editor) drag(ev ui.InputEvent) bool {
+	e.pointerX, e.pointerY = ev.X, ev.Y
+	if e.diagPan != nil {
+		if ev.Button != 0 {
+			e.diagPan = nil
+			return false
+		}
+		e.dragDiagramPan(ev.X)
+		return true
+	}
+	if e.diagDrag != nil {
+		if ev.Button != 0 {
+			return false
+		}
+		e.dragDiagramBar(ev.X)
+		return true
+	}
+	if !e.dragging || ev.Button != 0 {
+		e.hover(ev.X, ev.Y)
+		return false
+	}
+	e.dragTo(ev.X, ev.Y)
+	return true
+}
+
+// dragTo extends the selection of a drag to the pointer at x, y in the
+// element.
+func (e *Editor) dragTo(x, y float32) {
+	off := e.hitTest(x, y)
+	a, z := off, off
+	switch e.dragUnit {
+	case 1:
+		a, z = e.wordRangeAt(off)
+	case 2:
+		a, z = e.blockRangeAt(off)
+	}
+	if a < e.dragFrom[0] {
+		e.anchor, e.caret = e.dragFrom[1], a
+	} else {
+		e.anchor, e.caret = e.dragFrom[0], max(z, e.dragFrom[1])
+		if e.dragUnit == 0 {
+			e.caret = off
+		}
+	}
+}
+
+// autoScroll scrolls the view while a drag holds the pointer above or below
+// it, faster the farther, and extends the selection with it. It reports
+// whether it scrolled, for another frame to scroll on.
+func (e *Editor) autoScroll() bool {
+	if !e.dragging || e.viewH <= 0 {
+		return false
+	}
+	top, bottom := e.scroll.Y, e.scroll.Y+e.viewH
+	var d float32
+	switch {
+	case e.pointerY < top:
+		d = max((e.pointerY-top)/3, -40)
+	case e.pointerY > bottom:
+		d = min((e.pointerY-bottom)/3, 40)
+	default:
+		return false
+	}
+	y := max(min(e.scroll.Y+d, e.docH-e.viewH), 0)
+	if y == e.scroll.Y {
+		return false
+	}
+	e.pointerY += y - e.scroll.Y
+	e.scroll.Y = y
+	e.dragTo(e.pointerX, e.pointerY)
+	return true
+}
+
+// hover sets the pointer's shape for where it rests: a hand over what a
+// click acts on (a check box, a code block's language, a link, a
+// diagram's source control), the grab shape over a diagram, the default
+// over its scroll bar, an I-beam over the text.
+func (e *Editor) hover(x, y float32) {
+	e.pointerX, e.pointerY = x, y
+	cursor := ui.CursorText
+	if _, _, _, _, ok := e.diagramBarAt(x, y); ok {
+		cursor = ui.CursorDefault
+	} else if _, ok := e.taskBoxAt(x, y); ok || e.diagramToggleAt(x, y) != nil || e.codeLabelAt(x, y) != nil {
+		cursor = ui.CursorPointer
+	} else if _, _, ok := e.diagramBodyAt(x, y); ok {
+		cursor = ui.CursorGrab
+	} else if e.linkAt(e.hitTest(x, y)) != "" {
+		cursor = ui.CursorPointer
+	}
+	if cursor != e.cursor {
+		e.cursor = cursor
+		e.invalidate()
+	}
+}
+
+// diagramBarAt returns the diagram leaf whose scroll bar is at x, y, when
+// the diagram is wider than its column.
+func (e *Editor) diagramBarAt(x, y float32) (*leaf, *leafView, ui.Rect, float32, bool) {
+	for _, l := range e.leaves {
+		v := l.view
+		if v == nil || v.diagram == nil {
+			continue
+		}
+		box, contentW := e.diagramBox(l, v, 0, 0)
+		if contentW <= box.W {
+			continue
+		}
+		if track, _ := diagramBarRects(box, contentW, v.diagX); track.Contains(x, y) {
+			return l, v, box, contentW, true
+		}
+	}
+	return nil, nil, ui.Rect{}, 0, false
+}
+
+// diagramAt returns the diagram leaf whose box is at x, y, when the
+// diagram is wider than its column.
+func (e *Editor) diagramAt(x, y float32) (*leaf, *leafView, ui.Rect, float32, bool) {
+	for _, l := range e.leaves {
+		v := l.view
+		if v == nil || v.diagram == nil {
+			continue
+		}
+		box, contentW := e.diagramBox(l, v, 0, 0)
+		if contentW > box.W && box.Contains(x, y) {
+			return l, v, box, contentW, true
+		}
+	}
+	return nil, nil, ui.Rect{}, 0, false
+}
+
+// diagramBodyAt returns the diagram leaf whose drawn body is at x, y,
+// whether it overflows its column or not: a press there pans it.
+func (e *Editor) diagramBodyAt(x, y float32) (*leaf, *leafView, bool) {
+	for _, l := range e.leaves {
+		v := l.view
+		if v == nil || v.diagram == nil {
+			continue
+		}
+		if box, _ := e.diagramBox(l, v, 0, 0); box.Contains(x, y) {
+			return l, v, true
+		}
+	}
+	return nil, nil, false
+}
+
+// diagramToggleAt returns the Mermaid block whose corner control is at x,
+// y: the one that shows its source, or its diagram again.
+func (e *Editor) diagramToggleAt(x, y float32) *leaf {
+	for _, l := range e.leaves {
+		if !isMermaid(l) || l.view == nil || l.view.reveal {
+			continue
+		}
+		if y >= l.y && y <= l.y+e.lk.size*1.4 && x >= l.x+l.w-e.lk.size*6 && x <= l.x+l.w {
+			return l
+		}
+	}
+	return nil
+}
+
+// toggleDiagramSource shows a Mermaid block's source, the caret at its
+// first line, or takes the source away and brings the diagram back.
+func (e *Editor) toggleDiagramSource(l *leaf) {
+	if l.view != nil && l.view.diagram != nil {
+		e.setCaret(l.start, false)
+		e.Focus()
+		return
+	}
+	// The caret leaves the block for the first stop after it; at the
+	// document's end, the end itself, past the closing fence.
+	off := len(e.src)
+	for _, n := range e.leaves {
+		if n != l && leafLo(n) > l.end {
+			off = leafLo(n)
+			break
+		}
+	}
+	e.setCaret(off, false)
+	e.Focus()
+}
+
+// dragDiagramPan pans the diagram whose body is being dragged to x.
+func (e *Editor) dragDiagramPan(x float32) {
+	d := e.diagPan
+	if d == nil || d.leaf.view == nil || d.leaf.view.diagram == nil {
+		return
+	}
+	v := d.leaf.view
+	box, contentW := e.diagramBox(d.leaf, v, 0, 0)
+	maxOff := max(contentW-box.W, 0)
+	v.diagX = min(max(d.from-(x-d.start), 0), maxOff)
+	e.invalidate()
+}
+
+// pressDiagramBar starts dragging a diagram's scroll bar, putting the
+// thumb under the pointer first when the press missed it.
+func (e *Editor) pressDiagramBar(l *leaf, v *leafView, box ui.Rect, contentW float32, x, y float32) {
+	track, thumb := diagramBarRects(box, contentW, v.diagX)
+	if !thumb.Contains(x, y) {
+		if travel := track.W - thumb.W; travel > 0 {
+			at := min(max((x-track.X-thumb.W/2)/travel, 0), 1)
+			v.diagX = at * (contentW - box.W)
+		}
+	}
+	e.diagDrag = &diagDrag{leaf: l, start: x, from: v.diagX}
+	e.invalidate()
+}
+
+// dragDiagramBar scrolls the diagram whose bar is being dragged to x.
+func (e *Editor) dragDiagramBar(x float32) {
+	d := e.diagDrag
+	if d == nil || d.leaf.view == nil || d.leaf.view.diagram == nil {
+		return
+	}
+	v := d.leaf.view
+	box, contentW := e.diagramBox(d.leaf, v, 0, 0)
+	maxOff := contentW - box.W
+	if maxOff <= 0 {
+		return
+	}
+	track, thumb := diagramBarRects(box, contentW, v.diagX)
+	if travel := track.W - thumb.W; travel > 0 {
+		v.diagX = min(max(d.from+(x-d.start)*maxOff/travel, 0), maxOff)
+	}
+	e.invalidate()
+}
+
+// scrollDiagram scrolls a diagram sideways when the wheel, a swipe or
+// Shift+wheel is over one wider than its column. It reports whether it
+// took the scroll; one it leaves scrolls the document.
+func (e *Editor) scrollDiagram(ev ui.InputEvent) bool {
+	_, v, box, contentW, ok := e.diagramAt(ev.X, ev.Y)
+	if !ok {
+		return false
+	}
+	dx := ev.DX
+	if dx == 0 && ev.Mods&ui.Shift != 0 {
+		dx = ev.DY
+	}
+	if dx == 0 {
+		return false
+	}
+	v.diagX = min(max(v.diagX+dx, 0), contentW-box.W)
+	e.invalidate()
+	return true
+}
+
+// taskBoxAt returns the item whose check box is at x, y.
+func (e *Editor) taskBoxAt(x, y float32) (cont, bool) {
+	for _, l := range e.leaves {
+		if y < l.y-4 || y > l.y+e.lk.size*e.lk.lh+4 {
+			continue
+		}
+		for _, k := range l.firstOf {
+			c := l.conts[k]
+			if c.kind != cItem || c.task == parser.NoTask {
+				continue
+			}
+			x0 := e.colX + e.indentOf(l.conts[:k])
+			w := e.indentOf(l.conts[k : k+1])
+			if x >= x0 && x <= x0+w {
+				return c, true
+			}
+		}
+	}
+	return cont{}, false
+}
+
+// codeLabelAt returns the code block whose language label is at x, y.
+func (e *Editor) codeLabelAt(x, y float32) *leaf {
+	for _, l := range e.leaves {
+		if l.kind != kCode || !l.fenced || l.view == nil || l.view.reveal {
+			continue
+		}
+		if y >= l.y && y <= l.y+e.lk.size*1.4 && x >= l.x+l.w-e.lk.size*6 && x <= l.x+l.w {
+			if l.lang != "" || e.leafAt(e.caret) == l {
+				return l
+			}
+		}
+	}
+	return nil
+}
+
+// linkAt returns the destination of the link at off.
+func (e *Editor) linkAt(off int) string {
+	u := e.unitAt(off)
+	if u == nil || u.id < 0 || !(u.kind == kPara || u.kind == kHeading) {
+		return ""
+	}
+	return inlineLinkAt(e.inlines(u.id), off, !e.inline)
+}
+
+func inlineLinkAt(ins []parser.Inline, off int, images bool) string {
+	for _, in := range ins {
+		if (in.Kind == parser.Link || images && in.Kind == parser.Image) && in.Start <= off && off <= in.End {
+			return in.Dest
+		}
+	}
+	return ""
+}
+
+type footnoteLocation struct {
+	offset   int
+	revision uint64
+}
+
+func (e *Editor) footnoteAt(off int) string {
+	u := e.unitAt(off)
+	if u == nil || u.id < 0 || !u.isText() {
+		return ""
+	}
+	for _, in := range e.inlines(u.id) {
+		if in.Kind == parser.FootnoteRef && in.Start <= off && off <= in.End {
+			return in.Text
+		}
+	}
+	return ""
+}
+
+func (e *Editor) followFootnote(label string, from int) {
+	if id, ok := e.doc.Footnote(label); ok {
+		e.footnoteBack = &footnoteLocation{offset: from, revision: e.rev}
+		e.ScrollToOffset(e.doc.Block(id).Start)
+	}
+}
+
+func (e *Editor) finishMath(l *leaf) {
+	i := e.indexOf(l)
+	if i >= 0 && i+1 < len(e.leaves) {
+		e.setCaret(e.leaves[i+1].start, false)
+		return
+	}
+	end := blockEnd(e.src, l)
+	e.setPhantom(&phantom{at: end, pre: "\n\n" + phantomPrefix(l.conts), conts: l.conts})
+}
+
+// menu builds the editor's context menu.
+func (e *Editor) menu(m *ui.Menu) {
+	a, z := e.selection()
+	if m.Item(locales.Cut()).Shortcut(ui.Cmd, ui.KeyX).Disabled(a == z).Chosen() {
+		e.Cut()
+	}
+	if m.Item(locales.Copy()).Shortcut(ui.Cmd, ui.KeyC).Disabled(a == z).Chosen() {
+		e.Copy()
+	}
+	if m.Item(locales.Paste()).Shortcut(ui.Cmd, ui.KeyV).Chosen() {
+		e.Paste(false)
+	}
+	if e.sourceMode {
+		return
+	}
+	if m.Item(locales.CopyMarkdown()).Shortcut(ui.Cmd|ui.Shift, ui.KeyC).Disabled(a == z).Chosen() {
+		e.copy(true)
+	}
+	if m.Item(locales.PastePlainText()).Shortcut(ui.Cmd|ui.Shift, ui.KeyV).Chosen() {
+		e.Paste(true)
+	}
+	m.Separator()
+	if label := e.footnoteAt(e.caret); label != "" && m.Item(locales.GoToFootnote()).Chosen() {
+		e.followFootnote(label, e.caret)
+	}
+	if from := e.footnoteBack; from != nil && from.revision == e.rev {
+		if m.Item(locales.BackToFootnoteReference()).Chosen() {
+			e.footnoteBack = nil
+			e.ScrollToOffset(from.offset)
+		}
+	}
+	if url := e.linkAt(e.caret); url != "" {
+		if m.Item(locales.OpenLink()).Chosen() && e.opts.OnLink != nil {
+			e.opts.OnLink(url)
+		}
+		if m.Item(locales.CopyLinkAddress()).Chosen() {
+			e.copyLiteral(url)
+		}
+		for _, item := range []struct {
+			kind  parser.InlineKind
+			label string
+		}{{parser.Link, locales.EditLink()}, {parser.Image, locales.EditImageAddress()}} {
+			if in, ok := e.inlineAround(item.kind, e.caret, e.caret); ok && !in.Auto && m.Item(item.label).Chosen() {
+				e.selectDestination(in)
+			}
+		}
+		m.Separator()
+	}
+	if t, _, _ := e.cellPos(e.caret); t != nil {
+		m.Submenu(locales.Table(), e.tableMenu)
+	}
+	if l := e.unitAt(e.caret); l != nil && l.kind == kCode && l.fenced {
+		if m.Item(locales.CopyCode()).Chosen() {
+			e.copyLiteral(e.codeText(l))
+		}
+		if m.Item(locales.EditCodeLanguage()).Chosen() {
+			e.Select(l.infoStart, l.infoEnd)
+		}
+		m.Separator()
+	}
+	if !e.inline {
+		m.Submenu(locales.Paragraph(), e.paragraphMenu)
+	}
+	m.Submenu(locales.Format(), e.inlineMenu)
+	m.Separator()
+	if m.Item(locales.SelectAll()).Shortcut(ui.Cmd, ui.KeyA).Chosen() {
+		e.SelectAll()
+	}
+}
+
+func (e *Editor) paragraphMenu(m *ui.Menu) {
+	lv := e.headingLevel()
+	for i := 1; i <= 6; i++ {
+		if m.Item(locales.HeadingLevel(i)).Shortcut(ui.Cmd, ui.Key0+ui.Key(i)).Checked(lv == i).Chosen() {
+			e.SetHeading(i)
+		}
+	}
+	if m.Item(locales.BodyText()).Shortcut(ui.Cmd, ui.Key0).Checked(lv == 0).Chosen() {
+		e.SetHeading(0)
+	}
+	m.Separator()
+	if m.Item(locales.Quote()).Shortcut(ui.Cmd|ui.Shift, ui.KeyQ).Chosen() {
+		e.ToggleQuote()
+	}
+	if m.Item(locales.OrderedList()).Shortcut(ui.Cmd|ui.Shift, ui.KeyBracketLeft).Chosen() {
+		e.ToggleList("1.")
+	}
+	if m.Item(locales.UnorderedList()).Shortcut(ui.Cmd|ui.Shift, ui.KeyBracketRight).Chosen() {
+		e.ToggleList("-")
+	}
+	if m.Item(locales.TaskList()).Chosen() {
+		e.ToggleList("- [ ]")
+	}
+	m.Separator()
+	if m.Item(locales.CodeBlock()).Shortcut(ui.Cmd|ui.Shift, ui.KeyK).Chosen() {
+		e.InsertCodeBlock()
+	}
+	if m.Item(locales.MathBlock()).Shortcut(ui.Cmd|ui.Shift, ui.KeyM).Chosen() {
+		e.InsertMathBlock()
+	}
+	m.Submenu(locales.InsertTable(), func(m *ui.Menu) {
+		if m.Item(locales.Table2x2()).Chosen() {
+			e.InsertTable(2, 2)
+		}
+		if m.Item(locales.Table3x3()).Shortcut(ui.Cmd, ui.KeyT).Chosen() {
+			e.InsertTable(3, 3)
+		}
+		if m.Item(locales.Table4x4()).Chosen() {
+			e.InsertTable(4, 4)
+		}
+	})
+	if m.Item(locales.Separator()).Chosen() {
+		e.InsertRule()
+	}
+}
+
+func (e *Editor) inlineMenu(m *ui.Menu) {
+	if m.Item(locales.SelectFormatRange()).Chosen() {
+		e.selectStyle()
+	}
+	if m.Item(locales.ClearInlineFormatting()).Shortcut(ui.Cmd, ui.KeyBackslash).Chosen() {
+		e.ClearInlineStyles()
+	}
+	m.Separator()
+	if m.Item(locales.Bold()).Shortcut(ui.Cmd, ui.KeyB).Chosen() {
+		e.ToggleBold()
+	}
+	if m.Item(locales.Italic()).Shortcut(ui.Cmd, ui.KeyI).Chosen() {
+		e.ToggleItalic()
+	}
+	if m.Item(locales.Underline()).Shortcut(ui.Cmd, ui.KeyU).Chosen() {
+		e.ToggleUnderline()
+	}
+	if m.Item(locales.Strikethrough()).Shortcut(ui.Cmd|ui.Shift, ui.KeyX).Chosen() {
+		e.ToggleStrike()
+	}
+	if m.Item(locales.InlineCode()).Shortcut(ui.Cmd, ui.KeyE).Chosen() {
+		e.ToggleCode()
+	}
+	if m.Item(locales.Highlight()).Shortcut(ui.Cmd|ui.Shift, ui.KeyH).Chosen() {
+		e.ToggleHighlight()
+	}
+	if m.Item(locales.Link()).Shortcut(ui.Cmd, ui.KeyK).Chosen() {
+		e.InsertLink()
+	}
+	if !e.inline && m.Item(locales.Picture()).Shortcut(ui.Cmd|ui.Shift, ui.KeyI).Chosen() {
+		e.InsertImage("")
+	}
+}
+
+func (e *Editor) copyLiteral(text string) {
+	if e.opts.WriteClipboard != nil {
+		e.opts.WriteClipboard(textData(text))
+	} else {
+		e.services.WriteClipboard(text)
+	}
+}

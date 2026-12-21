@@ -1,0 +1,14 @@
+*.log
+.DS_Store
+Untitled*.md
+未命名*.md
+
+# MyGo 构建产物
+.mygo/
+GoNotes
+GoNotes.exe
+GoNotes.exe~
+
+# 构建输出
+out/
+dist/

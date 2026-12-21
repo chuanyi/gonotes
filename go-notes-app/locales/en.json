@@ -1,0 +1,1350 @@
+{
+  "@@locale": "en",
+  "@settingsCreditsText": {
+    "placeholders": {
+      "upstream": {
+        "type": "String"
+      }
+    }
+  },
+  "@addToTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "@appearanceSaveFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@backgroundChooseFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@cannotUseName": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@captureTarget": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@cardActions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@clipAppendFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@clipAppended": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@clipReceiveDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@collapseTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "@columnActions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@columnMenuLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "@createFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@defaultAppFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@defaultStickyRestored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@defaultStickySaveFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@defaultStickySet": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@deleteColumnConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@documentCounts": {
+    "placeholders": {
+      "chars": {
+        "type": "int"
+      },
+      "lines": {
+        "type": "int"
+      }
+    }
+  },
+  "@dragNamedCard": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@dragNamedColumn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@editNotesNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "@expandTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "@extensionRequired": {
+    "placeholders": {
+      "suffix": {
+        "type": "String"
+      }
+    }
+  },
+  "@formatErrorLine": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@globalStickyUseFailed": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@headingLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "@imageInsertFailures": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@imageNameConflict": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@invalidApplicationPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "@keepExtension": {
+    "placeholders": {
+      "suffix": {
+        "type": "String"
+      }
+    }
+  },
+  "@lastUpdateCheck": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@linkedFileNotFound": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@loadFrameworkFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@moveFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@movedToFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@newWhiteboardFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@nonTextFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@notRegularFile": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "@numberedSlide": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "@openFailedDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@openFolderPathFailed": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "@openNamedLink": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "@playSlideNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "@prepareClipFolderFailed": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "@quickOpenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@renameFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@saveChangesConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@savedAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@searchMatches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@searchReplacements": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@slideErrorLine": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@slidePageNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "@slideRange": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@startupSaveFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@stickyDuplicateTime": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "@stickyFormatIssue": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@stickyImageSaveFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@stickyMetadataInvalid": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "@stickyMissingEnd": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@stickyMissingStart": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "@stickyTimeInvalid": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "@trashConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@trayCreateFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@unsupportedFileType": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@unsupportedImageMIME": {
+    "placeholders": {
+      "mime": {
+        "type": "String"
+      }
+    }
+  },
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@wbArrowheadLabel": {
+    "placeholders": {
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "@wbArrowheadStyle": {
+    "placeholders": {
+      "style": {
+        "type": "String"
+      }
+    }
+  },
+  "@wbFillStyle": {
+    "placeholders": {
+      "style": {
+        "type": "String"
+      }
+    }
+  },
+  "@wbNumberedPage": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "@wbOpacityValue": {
+    "placeholders": {
+      "value": {
+        "type": "double"
+      }
+    }
+  },
+  "@wbStrokeStyle": {
+    "placeholders": {
+      "style": {
+        "type": "String"
+      }
+    }
+  },
+  "@whiteboardDuplicateProperty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@whiteboardEditFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@whiteboardExportFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@whiteboardFormatDeclaration": {
+    "placeholders": {
+      "declaration": {
+        "type": "String"
+      }
+    }
+  },
+  "@whiteboardMissingParent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@workspaceReadFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "about": "About",
+  "aboutCredits": "Based on work by Carl Chen (CarlOpenLab) · MIT",
+  "aboutGoNotes": "About GoNotes",
+  "addCard": "Add Card",
+  "addCardToEmptyColumn": "Add a Card to This Column",
+  "addChildTopic": "Add Child Topic",
+  "addChildTopicShortcut": "Add Child Topic (Tab)",
+  "addColumn": "Add Column",
+  "addFirstColumn": "Add First Column",
+  "addNotes": "Add Notes",
+  "addSiblingTopic": "Add Sibling Topic",
+  "addSiblingTopicShortcut": "Add Sibling Topic (Enter)",
+  "addSlide": "Add Slide",
+  "addToTag": "Add to #{tag}",
+  "alignCenter": "Center",
+  "alignLeft": "Align Left",
+  "alignRight": "Align Right",
+  "all": "All",
+  "allStickyNotes": "All Sticky Notes",
+  "allTags": "All Tags",
+  "allowAutomaticChecks": "Allow Automatic Checks",
+  "allowAutomaticDownloads": "Allow Automatic Downloads",
+  "app": "App",
+  "appUpdates": "App Updates",
+  "appearance": "Appearance",
+  "appearanceSaveFailed": "Could not save appearance settings: {detail}",
+  "apply": "Apply",
+  "applyGaiaTheme": "Switch Theme and Apply",
+  "automaticChecks": "Check for Updates Automatically",
+  "automaticChecksDetail": "Check once a day in the background and notify you about new versions.",
+  "automaticDownloads": "Download and Install Automatically",
+  "automaticDownloadsDetail": "Install new versions in the background and apply them at the next launch.",
+  "autosaveFailed": "Autosave Failed",
+  "backToFootnoteReference": "Back to Footnote Reference",
+  "backToKanban": "Back to Kanban",
+  "backToMind": "Back to Mind Map",
+  "backToSlides": "Back to Slides",
+  "backToSticky": "Back to Sticky Notes",
+  "backToWhiteboard": "Back to Whiteboard",
+  "backgroundChooseFailed": "Could not choose a background image: {detail}",
+  "backgroundColor": "Background Color",
+  "backgroundImageUnreadable": "Could not read background image",
+  "backgroundMaterial": "Background Material",
+  "backgroundMaterialDescription": "Set the strength of the material behind the card. None uses a solid background.",
+  "bodyText": "Body Text",
+  "bold": "Bold",
+  "canRestoreFromTrash": "You can restore it from the Trash.",
+  "cancel": "Cancel",
+  "cancelEditing": "Cancel Editing",
+  "canceled": "Canceled",
+  "cannotSaveAs": "Could not save as",
+  "cannotUseName": "Could not use this name: {detail}",
+  "captureAndClipping": "Quick Notes and Clipping",
+  "captureShortcut": "Windows Quick Note Shortcut",
+  "captureShortcutRegisterFailed": "Could not register the Quick Note shortcut",
+  "captureShortcutUpdated": "Quick Note shortcut updated",
+  "captureTarget": "Target Collection · {name}",
+  "captureTitle": "GoNotes Quick Note",
+  "cardActions": "Actions for card {name}",
+  "cardContent": "Card Content",
+  "cardOpacity": "Card Opacity",
+  "cardOpacityDescription": "Control how much of the desktop shows through the editor card.",
+  "changeImage": "Change Image…",
+  "changeLayout": "Change Layout",
+  "changesApplyImmediately": "Changes apply immediately",
+  "checkForUpdates": "Check for Updates",
+  "childTopic": "Child Topic",
+  "chooseAgain": "Choose Again",
+  "chooseBackgroundImageMenu": "Choose Background Image…",
+  "chooseCaptureTarget": "Choose a default collection in GoNotes Settings → Capture & clipping",
+  "chooseClippingFolder": "Choose a Clipping Folder",
+  "chooseColor": "Choose Color",
+  "chooseDefaultSticky": "Choose a default collection in GoNotes Settings → Capture & clipping first",
+  "chooseExistingSticky": "Choose an existing .sticky.md file",
+  "chooseFolder": "Choose Folder…",
+  "chooseImageFile": "Choose an image file",
+  "chooseNewFileFailed": "Could not choose a location for the new file",
+  "chooseSaveLocationFailed": "Could not choose a save location",
+  "chooseSlideBackground": "Choose Slide Background Image",
+  "chooseTextExtension": "Choose a text file extension",
+  "chooseTextFile": "Could not open the file. Choose a text file.",
+  "clear": "Clear",
+  "clearInlineFormatting": "Clear Inline Formatting",
+  "clearSearch": "Clear Search",
+  "clickToNameAndSave": "Click to name and save",
+  "clickToRename": "Click to rename",
+  "clipAlreadySaved": "This clipping was already saved",
+  "clipAppendFailed": "Could not append clipping: {detail}",
+  "clipAppended": "Clipping added to {name}",
+  "clipReceiveDetail": "Could not receive clipping: {detail}",
+  "clipReceiveFailed": "Could not receive clipping",
+  "clipSaved": "Clipping saved",
+  "clipStatusWriteFailed": "(Could not record receipt)",
+  "clipping": "Clipping",
+  "clippingFolder": "Clipping Folder",
+  "close": "Close",
+  "closeCaptureBeforeQuit": "Save or close Quick Note before quitting GoNotes",
+  "closeSettings": "Close Settings",
+  "codeBlock": "Code Block",
+  "collapse": "Collapse",
+  "collapseAll": "Collapse All",
+  "collapseNotes": "Collapse Notes",
+  "collapseSidebar": "Collapse Sidebar",
+  "collapseSlideNotes": "Collapse Notes for This Slide",
+  "collapseSticky": "Collapse Sticky Note",
+  "collapseTag": "Collapse #{tag}",
+  "colorExamples": "e.g. #2463eb or white",
+  "columnActions": "Actions for column {name}",
+  "columnMenuLabel": "{name} (column {index})",
+  "columnName": "Column Name",
+  "commandPalette": "Command Palette",
+  "commandPaletteMenu": "Command Palette…",
+  "continue": "Continue",
+  "continueEditing": "Continue Editing",
+  "copiedAbsolutePath": "Absolute path copied",
+  "copiedRelativePath": "Relative path copied",
+  "copy": "Copy",
+  "copyAbsolutePath": "Copy Absolute Path",
+  "copyCode": "Copy Code",
+  "copyLinkAddress": "Copy Link Address",
+  "copyMarkdown": "Copy Markdown",
+  "copyRelativePath": "Copy Relative Path",
+  "copySavedNewEditsPending": "Copy saved. Newer edits are still unsaved.",
+  "createFailed": "Could not create item: {detail}",
+  "currentSlideLayout": "Layout for This Slide",
+  "cut": "Cut",
+  "dark": "Dark",
+  "defaultAppChangeDenied": "The system denied this change",
+  "defaultAppChanged": "GoNotes is now the default app for Markdown files.",
+  "defaultAppFailed": "Could not change the default app: {detail}",
+  "defaultAppInstructions": "Select Set as Default and confirm with macOS to open Markdown files in GoNotes. You can also press ⌘I in Finder and change Open with.",
+  "defaultAppUnpacked": "To set the default here, run the packaged app. In Finder, you can also select a Markdown file, press ⌘I, and change Open with.",
+  "defaultAppUnsupported": "The default app cannot be set here on this system",
+  "defaultMarkdownApp": "Default app for Markdown",
+  "defaultStickyPathChanged": "The default collection path changed. Select it again.",
+  "defaultStickyRestored": "Default sticky note collection restored: {name}",
+  "defaultStickySaveFailed": "Could not save the default sticky note collection: {detail}",
+  "defaultStickySet": "Default sticky note collection set to {name}",
+  "delete": "Delete",
+  "deleteBranch": "Delete Branch",
+  "deleteCard": "Delete Card",
+  "deleteColumn": "Delete Column",
+  "deleteColumnConfirm": "{count, plural, =0 {“{name}” will be deleted.} one {“{name}” and its card will be deleted.} other {“{name}” and its # cards will be deleted.}}",
+  "deleteRow": "Delete Row",
+  "deleteSlide": "Delete Slide",
+  "deleteSticky": "Delete Sticky Note",
+  "deleteTable": "Delete Table",
+  "diagram": "Diagram",
+  "discardChanges": "Don't Save",
+  "diskConflict": "The file on disk changed or was removed. Your edits are intact.",
+  "diskConflictSave": "The file on disk changed or was removed. Your edits are intact. Use Save As to save a new copy.",
+  "document": "Document",
+  "documentCounts": "{chars, plural, one {# character} other {# characters}} · {lines, plural, one {# line} other {# lines}}",
+  "done": "Done",
+  "doubleClickSlide": "Double-click to edit this slide",
+  "dragCard": "Drag Card",
+  "dragColumn": "Drag Column",
+  "dragNamedCard": "Drag card {name}",
+  "dragNamedColumn": "Drag column {name}",
+  "duplicateSlide": "Duplicate Slide",
+  "edit": "Edit",
+  "editBoardTitle": "Edit Board Title",
+  "editCard": "Edit Card",
+  "editCodeLanguage": "Edit Code Language",
+  "editCurrentSlideBody": "Edit Current Slide Body",
+  "editImageAddress": "Edit Image Address",
+  "editLink": "Edit Link",
+  "editNotesNumber": "Edit notes {number}",
+  "editSlideBody": "Edit Body Text",
+  "editSpeakerNotes": "Edit Speaker Notes",
+  "editSticky": "Edit Sticky Note",
+  "editTopic": "Edit Topic",
+  "newDocuments": "New documents",
+  "fileNameHeading": "Use the file name as the level-one heading",
+  "fileNameHeadingToggle": "Automatic heading switch",
+  "fileNameHeadingDetail": "After naming a new Markdown file, start writing below the automatic heading.",
+  "editor": "Editor",
+  "emptyWorkspace": "No editable text files",
+  "enterColorValue": "Enter a color value",
+  "enterSlideMarkdown": "Enter Markdown for this slide",
+  "enterSourceMode": "Enter Source Mode",
+  "enterSpeakerNotes": "Enter speaker notes",
+  "enterTopic": "Enter a topic",
+  "enterTopicOrCancel": "Enter a topic or press Esc to cancel.",
+  "entireDeck": "Entire Deck",
+  "exitSourceMode": "Exit Source Mode",
+  "expandSlideNotes": "Expand Notes for This Slide",
+  "expandSticky": "Expand Sticky Note",
+  "expandTag": "Expand #{tag}",
+  "exportPNG": "Export as PNG…",
+  "exportSVG": "Export as SVG…",
+  "extensionRequired": "The file name must end in {suffix}.",
+  "fileNameExists": "That name already exists. Choose another name.",
+  "files": "Files",
+  "filesPanel": "Files Panel",
+  "find": "Find",
+  "findInDocument": "Find in This Document",
+  "findReplace": "Find and Replace",
+  "finishCurrentBeforeCapture": "Finish the current operation in GoNotes before saving this sticky note",
+  "finishEditing": "Finish Editing",
+  "finishTopicEditing": "Finish editing the current topic first",
+  "finishWhiteboardEditing": "Finish the current whiteboard edit first",
+  "firstWhiteboardPage": "Page 1",
+  "fitWindow": "Fit to Window",
+  "followSystem": "Follow System",
+  "fontSize": "Font Size",
+  "fontSizeDescription": "Base font size for editor text.",
+  "footer": "Footer",
+  "format": "Format",
+  "formatErrorLine": "Line {line}: {detail}",
+  "fullScreenPlayback": "Play Full Screen",
+  "globalStickyNotReady": "The global sticky note collection is not ready",
+  "globalStickyUseFailed": "Could not use the global sticky note collection {path}: {detail}",
+  "goTo": "Go",
+  "goToFootnote": "Go to Footnote",
+  "goToSlide": "Go to Slide",
+  "goToSlideShortcut": "Go to Slide (G)",
+  "header": "Header",
+  "heading": "Heading",
+  "heading1": "Heading 1",
+  "heading2": "Heading 2",
+  "heading3": "Heading 3",
+  "heading4": "Heading 4",
+  "heading5": "Heading 5",
+  "heading6": "Heading 6",
+  "headingLevel": "Heading {level}",
+  "headingNavigation": "Heading Navigation",
+  "hideMainWindow": "Hide Main Window",
+  "hidePlaybackControls": "Hide Controls",
+  "hideSlideNumber": "Hide Number on This Slide",
+  "hideTagTree": "Hide Tag Tree",
+  "highlight": "Highlight",
+  "imageInsertFailures": "{count, plural, one {# image could not be inserted} other {# images could not be inserted}}",
+  "imageNameConflict": "The destination already contains a different image named {name}",
+  "imagePlaceholder": "🖼 Image",
+  "imageTooLarge": "Image exceeds 25 MiB",
+  "images": "Images",
+  "inlineCode": "Inline Code",
+  "insertColumnLeft": "Insert Column Left",
+  "insertColumnRight": "Insert Column Right",
+  "insertRowAbove": "Insert Row Above",
+  "insertRowBelow": "Insert Row Below",
+  "insertTable": "Insert Table",
+  "interfaceLanguage": "Interface Language",
+  "interfaceLanguageDetail": "Change the GoNotes interface language immediately.",
+  "invalidApplicationPath": "Could not represent the application path {path}",
+  "invalidCSSColor": "Enter a hex color or CSS color name",
+  "invalidCaptureShortcut": "Enter a shortcut with a modifier key, such as Ctrl+Alt+N",
+  "invalidClipHandoffArg": "Invalid clipping handoff argument",
+  "invalidClipHandoffFile": "Invalid clipping handoff file",
+  "invalidClipRequest": "Invalid clipping request",
+  "invalidFileName": "Enter a valid file name without a path or special characters.",
+  "invalidImageExtension": "Invalid image extension",
+  "invalidMoveFolder": "The destination folder is unavailable",
+  "invalidRegex": "Invalid regular expression",
+  "italic": "Italic",
+  "jumpToFile": "Go to File",
+  "kanban": "Kanban",
+  "kanbanCannotReturn": "Could not return to the Kanban board",
+  "kanbanCardFormat": "A card must be a single-line list item starting with -, +, or a number and period.",
+  "kanbanCardsInColumns": "Place single-line cards under a ## column heading.",
+  "kanbanEditingConflict": "The board has changed. Press Esc to cancel this edit.",
+  "kanbanHeadingFormat": "Use one line for the # title or ## column name.",
+  "kanbanInlineOnly": "Cards support single-line inline Markdown.",
+  "kanbanNeedsTitleAndColumns": "A Kanban board needs a # title followed by ## column headings.",
+  "kanbanOpenedInSource": "Kanban board opened in Source Mode",
+  "kanbanRetry": "The board has changed. Try again.",
+  "kanbanSingleLine": "Enter a single line or press Esc to cancel.",
+  "kanbanTemplate": "# New Kanban Board\n\n## To Do\n\n## In Progress\n\n## Done\n",
+  "kanbanTitleRequired": "Add a # heading for the Kanban board title first.",
+  "kanbanUnexpectedLine": "This line is outside a Kanban title, column, or card.",
+  "keepExtension": "Keeps the {suffix} extension",
+  "language": "Language",
+  "lastUpdateCheck": "Last checked: {date}",
+  "layout": "Layout",
+  "leaveBlankToDisable": "Leave blank to disable",
+  "light": "Light",
+  "lineHeight": "Line Height",
+  "lineHeightDescription": "Line spacing as a multiple of the font size.",
+  "link": "Link",
+  "linkHeadingNotFound": "The linked heading was not found",
+  "linkedFileNotFound": "The linked file “{name}” could not be found",
+  "linkedFileOpenFailed": "Could not open the linked file",
+  "loadFrameworkFailed": "Could not load {name}",
+  "locateSource": "Show in Source",
+  "marpInheritanceChange": "This changes which Marp styles the slides inherit",
+  "marpInheritanceDetail": "Marp directives will be reapplied in the new slide order.",
+  "matchCase": "Match Case",
+  "mathBlock": "Math Block",
+  "maximize": "Maximize",
+  "medium": "Medium",
+  "mindBranchFormat": "Use - or + for child topics and indent two spaces for each level",
+  "mindCannotEdit": "The mind map cannot be edited right now",
+  "mindCannotReturn": "Could not return to the mind map",
+  "mindCanvas": "Mind Map Canvas",
+  "mindEditingConflict": "The mind map has changed. Press Esc to cancel this edit.",
+  "mindMap": "Mind Map",
+  "mindMetadataFormat": "Place valid mind map properties between the central topic and the branches",
+  "mindOpenedInSource": "Mind map opened in Source Mode",
+  "mindRootFormat": "The central topic must start with #",
+  "mindRootMissing": "The central topic is missing",
+  "mindSingleLineTopic": "Enter a valid single-line topic",
+  "mindSkippedLevel": "The topic indentation skips a level",
+  "mindTemplate": "# Central Topic\n",
+  "minimize": "Minimize",
+  "more": "More",
+  "moveColumnLeft": "Move Column Left",
+  "moveColumnRight": "Move Column Right",
+  "moveDown": "Move Down",
+  "moveFailed": "Could not move item: {detail}",
+  "moveLeft": "Move Left",
+  "moveNameExists": "A file or folder with this name already exists at the destination",
+  "moveOutsideWorkspace": "The source or destination is missing or outside the workspace",
+  "moveRegularFilesOnly": "Only regular files and folders can be moved",
+  "moveRight": "Move Right",
+  "moveRowDown": "Move Row Down",
+  "moveRowUp": "Move Row Up",
+  "moveSlideDown": "Move Slide Down",
+  "moveSlideUp": "Move Slide Up",
+  "moveTo": "Move to…",
+  "moveToTrash": "Move to Trash",
+  "moveToTrashFailed": "Could not move to Trash",
+  "moveUp": "Move Up",
+  "movedToFolder": "Moved {name} to “{folder}”",
+  "movedToTrash": "Moved to Trash",
+  "nameAndSave": "Name and Save Document",
+  "neverChecked": "Never",
+  "newDocument": "New Document",
+  "newFile": "New File",
+  "newFolder": "New Folder",
+  "newItem": "New",
+  "newKanban": "New Kanban Board",
+  "newKanbanMenu": "New Kanban Board…",
+  "newMind": "New Mind Map",
+  "newMindMenu": "New Mind Map…",
+  "newName": "New Name",
+  "newSlides": "New Slide Deck",
+  "newSlidesMenu": "New Slide Deck…",
+  "newSticky": "New Sticky Note",
+  "newStickyCollection": "New Sticky Note Collection",
+  "newStickyMenu": "New Sticky Note Collection…",
+  "newTopic": "New Topic",
+  "newWhiteboard": "New Whiteboard",
+  "newWhiteboardFailed": "Could not create whiteboard: {detail}",
+  "newWhiteboardMenu": "New Whiteboard…",
+  "newerEditsPending": "The note has newer edits that are still unsaved.",
+  "nextSlide": "Next Slide",
+  "noApplicationBundle": "No application bundle is available",
+  "noCommands": "No matching commands",
+  "noMatches": "No matches",
+  "noMatchingFiles": "No matching files",
+  "noRecentItems": "No recent items",
+  "noSlideTitle": "(Untitled)",
+  "noStickyMatches": "No matching sticky notes",
+  "nonTextFile": "This is not a text file: {name}",
+  "none": "None",
+  "notRegularFile": "Not a regular file: {path}",
+  "notSelected": "Not selected",
+  "noteBusy": "The document is being saved or switched",
+  "noteChangedRetry": "The note has newer edits. Try again.",
+  "notes": "Notes",
+  "numberedSlide": "Slide {number}",
+  "openClippings": "Open Clippings",
+  "openFailedDetail": "Could not open file: {detail}",
+  "openFileFailed": "Could not open file",
+  "openFileMenu": "Open File…",
+  "openFileOrFolder": "Open a file or folder",
+  "openFolder": "Open Folder",
+  "openFolderFailed": "Could not open folder",
+  "openFolderMenu": "Open Folder…",
+  "openFolderPathFailed": "Could not open folder: {path}",
+  "openGlobalSticky": "Open Global Sticky Notes",
+  "openLink": "Open Link",
+  "openLinkFailed": "Could not open link",
+  "openNamedLink": "Open link {url}",
+  "openNonTextFile": "Could not open this file because it is not a text file.",
+  "openPickerFailed": "Could not open file picker",
+  "openSidebar": "Open Sidebar",
+  "openTextFile": "Open Text File",
+  "openWebSource": "Open Source Web Page",
+  "openWebSourceFailed": "Could not open the source web page",
+  "orderedList": "Ordered List",
+  "outline": "Outline",
+  "outlineEmpty": "This document has no headings yet",
+  "outlinePanel": "Outline Panel",
+  "page": "Slide",
+  "pageClipping": "Full-Page Clipping",
+  "panel": "Panel",
+  "paragraph": "Paragraph",
+  "paste": "Paste",
+  "pastePlainText": "Paste as Plain Text",
+  "pickColor": "Pick Color",
+  "picture": "Image",
+  "play": "Play",
+  "playSlideNumber": "Play slide {number}",
+  "playSlidesFailed": "Could not play slide deck",
+  "prepareClipFolderFailed": "Could not prepare clipping folder {path}",
+  "previewFullSlide": "Preview Full Slide",
+  "previousSlide": "Previous Slide",
+  "properties": "Properties",
+  "protocolNotRegistered": "The clipping protocol is not registered",
+  "protocolOtherApp": "The clipping protocol points to a different GoNotes executable",
+  "protocolRegistered": "Clipping protocol registered for this GoNotes",
+  "quickNote": "Quick Note",
+  "quickOpen": "Go to File",
+  "quickOpenCount": "{count, plural, one {# file} other {# files}} · ↑↓ Select · ↵ Open · Esc Close",
+  "quickOpenMenu": "Go to File…",
+  "quitGoNotes": "Quit GoNotes",
+  "quote": "Quote",
+  "recentFiles": "Recent Files",
+  "recentFolders": "Recent Folders",
+  "recenter": "Recenter",
+  "recenterTopic": "Recenter on the Central Topic",
+  "redo": "Redo",
+  "regex": "Regular Expression",
+  "registerProtocol": "Register Clipping Protocol for This GoNotes",
+  "rename": "Rename",
+  "renameColumn": "Rename Column",
+  "renameCurrent": "Rename Current Document",
+  "renameCurrentMenu": "Rename Current Document…",
+  "renameFailed": "Could not rename: {detail}",
+  "renameMenu": "Rename…",
+  "replace": "Replace",
+  "replaceAll": "Replace All",
+  "replaceWith": "Replace With",
+  "resizeSidebar": "Resize sidebar",
+  "restoreDefault": "Restore Default",
+  "restoreOnLaunch": "Restore Previous Session",
+  "restoreOnLaunchDetail": "Reopen the previous file and workspace when GoNotes starts.",
+  "restoreOnLaunchToggle": "Restore Session Automatically",
+  "restoreWindow": "Restore",
+  "returnToPlayback": "Return to Playback",
+  "returnedToKanbanSource": "Returned to Kanban source",
+  "returnedToMindSource": "Returned to mind map source",
+  "returnedToSlidesSource": "Returned to slide deck source",
+  "returnedToStickySource": "Returned to sticky note collection source",
+  "returnedToWhiteboardSource": "Returned to whiteboard source",
+  "revealInFinder": "Show in Finder",
+  "runCommand": "Run a command…",
+  "save": "Save",
+  "saveAs": "Save As",
+  "saveAsFailed": "Save As Failed",
+  "saveAsMenu": "Save As…",
+  "saveCaptureShortcut": "Ctrl+Enter to save",
+  "saveChangesConfirm": "Save changes to “{name}”?",
+  "saveDocumentFirst": "Save the document first",
+  "saveFailed": "Save Failed",
+  "saveFile": "Save File",
+  "saveSticky": "Save Sticky Note",
+  "saved": "Saved",
+  "savedAs": "Saved as “{name}”",
+  "saving": "Saving",
+  "search": "Search",
+  "searchCollection": "Search This Collection",
+  "searchInstructions": "Enter a search term and select a result to jump to it",
+  "searchMatches": "{count, plural, one {# match} other {# matches}}",
+  "searchPanel": "Search Panel",
+  "searchReplacements": "{count, plural, one {Replaced # match} other {Replaced # matches}}",
+  "selectAll": "Select All",
+  "selectFormatRange": "Select Formatting Range",
+  "selectFullFormatRange": "Select the entire formatted range",
+  "separator": "Divider",
+  "setAsDefault": "Set as Default",
+  "setDefaultSticky": "Set as Default Sticky Note Collection",
+  "setGlobalSticky": "Set as Global Sticky Note Collection",
+  "settingsGeneral": "General",
+  "settingsAppearance": "Appearance & editing",
+  "settingsCapture": "Capture & clipping",
+  "settingsStartup": "Startup and language",
+  "settingsSystem": "System integration",
+  "settingsDefault": "Default app for Markdown",
+  "settingsDefaultHint": "Open .md files in GoNotes from File Explorer.",
+  "settingsDefaultHow": "How to set up",
+  "settingsTray": "When you close the window",
+  "settingsTrayHint": "GoNotes stays in the system tray for capture and clipping.",
+  "settingsTrayHow": "How to quit",
+  "settingsSize": "Text size",
+  "settingsSampleTitle": "A letter from the hills",
+  "settingsSample": "As the morning mist lifted, the path below came into view.",
+  "settingsTitleHint": "For new plain Markdown notes only.",
+  "settingsMore": "More appearance settings",
+  "settingsReset": "Reset appearance",
+  "settingsOpaque": "Without material, cards are opaque.",
+  "settingsChange": "Change",
+  "settingsClipTitle": "Quick capture and web selections",
+  "settingsDestination": "Default collection",
+  "settingsDestinationHint": "Both shortcuts and clipped selections append here.",
+  "settingsHotkey": "Global shortcut",
+  "settingsDisabled": "Disabled",
+  "settingsFolder": "Destination folder",
+  "settingsFolderHint": "Each page becomes a new Markdown note.",
+  "settingsBrowser": "Browser",
+  "settingsRegistered": "Protocol registered",
+  "settingsGuide": "Setup guide",
+  "settingsIntro": "A local-first Markdown notebook",
+  "settingsHelp": "Help",
+  "settingsView": "View",
+  "settingsLicenses": "Licenses and credits",
+  "settingsThanks": "With thanks to Carl Chen (CarlOpenLab) and the open source community",
+  "settingsResetDone": "Appearance reset",
+  "settingsDefaultSteps": "Right-click a .md file in File Explorer. Choose Open with → Choose another app → GoNotes → Always.",
+  "settingsTraySteps": "Right-click GoNotes in the system tray and choose Quit GoNotes. Global shortcuts stop when you quit.",
+  "settingsChooseSticky": "Choose collection",
+  "settingsRecord": "Press a key combination below. Clear and apply to disable.",
+  "settingsGuideText": "Unzip GoNotes Web Clipper. Enable developer mode on the Chrome extensions page. Load the unpacked folder containing manifest.json. Protocol registration does not verify extension installation.",
+  "settingsHelpText": "Open a folder from File. Use Quick Open to find a file, or right-click a web selection to add it to GoNotes.",
+  "settingsCreditsText": "GoNotes builds on {upstream}. Thanks to the contributors of MyGo, godraw, Defuddle, Lucide and Shantell Sans. See LICENSE, NOTICE.md and THIRD_PARTY_NOTICES.md in the project.",
+  "settings": "Settings",
+  "settingsApplyImmediately": "Settings apply immediately",
+  "settingsMenu": "Settings…",
+  "showInFolder": "Show in Folder",
+  "showMainWindow": "Show Main Window",
+  "showPlaybackControls": "Show Playback Controls",
+  "showSlideNumber": "Show Number on This Slide",
+  "showTagTree": "Show Tag Tree",
+  "siblingTopic": "Sibling Topic",
+  "slideActions": "Slide Actions",
+  "slideAspectRatio": "Slide Aspect Ratio",
+  "slideBackgroundUnsupported": "This slide contains an unsupported background directive",
+  "slideBody": "Slide Body",
+  "slideBoundaryWarning": "This edit affects a slide break. Review it in Source Mode.",
+  "slideCSSInSource": "Custom CSS is preserved in the source",
+  "slideDefaultSizePreview": "This slide size uses a 16:9 preview",
+  "slideDefaultThemePreview": "This theme uses the default style in the preview",
+  "slideErrorLine": "Line {line} · {detail}",
+  "slideFirstBackgroundOnly": "The preview shows only the first background image",
+  "slideHTMLUnsupported": "This slide contains HTML that the preview cannot render",
+  "slideHeadingDividerUnsupported": "The native view does not support headingDivider pagination",
+  "slideInvalidMarpYAML": "Could not read Marp YAML front matter",
+  "slideLayoutBackground": "Full-Slide Background",
+  "slideLayoutBody": "Body",
+  "slideLayoutCover": "Cover",
+  "slideLayoutLeftImage": "Image Left",
+  "slideLayoutRightImage": "Image Right",
+  "slideNumber": "Slide Number",
+  "slideOverflow": "Content overflows this slide. Shorten it or add another slide.",
+  "slideOverview": "Slide Overview",
+  "slideOverviewShortcut": "Slide Overview (O)",
+  "slidePageNumber": "Slide {number}",
+  "slideProperties": "Slide Properties",
+  "slideRange": "Enter a slide number between 1 and {max}",
+  "slideSidebar": "Slide Sidebar",
+  "slideSpeakerNotes": "Speaker Notes for This Slide",
+  "slides": "Slides",
+  "slidesCannotReturn": "Could not return to the slide deck",
+  "slidesEditingConflict": "The document has changed. Copy your current edits first.",
+  "slidesOpenedInSource": "Slide deck opened in Source Mode",
+  "slidesTemplate": "---\nmarp: true\ntheme: default\nsize: '16:9'\n---\n\n# New Slide Deck\n",
+  "source": "Source",
+  "speakerNotes": "Speaker Notes",
+  "startWriting": "Start writing…",
+  "startup": "Startup",
+  "startupSaveFailed": "Could not save startup settings: {detail}",
+  "sticky": "Sticky Notes",
+  "stickyActions": "Sticky Note Actions",
+  "stickyBody": "Sticky Note Text",
+  "stickyCannotReturn": "Could not return to the sticky note collection",
+  "stickyDeleted": "Sticky note deleted",
+  "stickyDuplicateTime": "Duplicate sticky note creation time on line {line}",
+  "stickyEditsRetained": "Sticky note is unsaved. Your edits are intact.",
+  "stickyFormatIssue": "Invalid sticky note collection: {detail}",
+  "stickyHeldInEditor": "The sticky note is still in the editor",
+  "stickyImageSaveFailed": "Could not save the sticky note image: {detail}",
+  "stickyMetadataInvalid": "Invalid sticky note metadata on line {line}",
+  "stickyMissingEnd": "Sticky note {time} has no end marker",
+  "stickyMissingStart": "No matching sticky note start marker for line {line}",
+  "stickyOpenedInSource": "Sticky note collection opened in Source Mode",
+  "stickyTemplate": "# Sticky Note Collection\n",
+  "stickyTextCopied": "Sticky note text copied",
+  "stickyTimeConflict": "The collection already has a sticky note with that creation time",
+  "stickyTimeInvalid": "Use YYYY-MM-DD HH:MM:SS for the creation time on line {line}",
+  "stickyUndoChanged": "The document has newer edits. Open the Edit menu to see what can be undone.",
+  "strikethrough": "Strikethrough",
+  "strong": "Strong",
+  "style": "Style",
+  "subtle": "Subtle",
+  "supportedTextFiles": "Supports text files such as Markdown, TXT, and JSON",
+  "switchTheme": "Switch Theme",
+  "switchToDark": "Switch to dark theme",
+  "switchToLight": "Switch to light theme",
+  "systemDefaultUnchanged": "The system did not change the default app",
+  "systemWorkspaceUnavailable": "Could not access the system workspace",
+  "table": "Table",
+  "table2x2": "2 rows × 2 columns",
+  "table3x3": "3 rows × 3 columns",
+  "table4x4": "4 rows × 4 columns",
+  "tableActions": "Table Actions",
+  "targetStickyNotRegular": "The target collection is not a regular file",
+  "targetStickyNotText": "The target collection is not a text file",
+  "taskList": "Task List",
+  "textColor": "Text Color",
+  "textFiles": "Text Files",
+  "theme": "Theme",
+  "themeDescription": "Choose a light or dark theme for the editor, toolbars, and dialogs.",
+  "themeTip": "The editor and app controls use the same theme. Changes apply immediately.",
+  "thisSlide": "This Slide",
+  "toBalancedLayout": "Switch from tree to balanced layout",
+  "toTreeLayout": "Switch from balanced to tree layout",
+  "toggleSourceMode": "Toggle Source Mode",
+  "topicName": "Topic Name",
+  "trashConfirm": "Move “{name}” to Trash?",
+  "trayCreateFailed": "Could not create the system tray icon: {detail}",
+  "trayTip": "GoNotes · Click to show the main window",
+  "typography": "Typography",
+  "underline": "Underline",
+  "undo": "Undo",
+  "unknownMarkdownType": "The system does not recognize the Markdown file type",
+  "unorderedList": "Bulleted List",
+  "unreadable": "Unreadable",
+  "unsaved": "Unsaved",
+  "unsavedChangesDetail": "Unsaved changes will be lost.",
+  "unsupportedFileType": "Unsupported file type: {name}",
+  "unsupportedImageMIME": "Unsupported image format {mime}",
+  "untitled": "Untitled",
+  "updates": "Updates",
+  "updatesDisabled": "Automatic updates are unavailable in this build or installation location.",
+  "updatesProvenance": "GoNotes verifies updates before installation and checks for unsaved documents before restarting.",
+  "useCurrentSticky": "Use Current Collection as Default",
+  "useGaiaCover": "Use Gaia Cover",
+  "useGaiaCoverDetail": "The cover layout requires the Gaia theme. It will apply to the entire deck.",
+  "version": "Version {version}",
+  "view": "View",
+  "viewInSource": "Show in Source",
+  "viewKanbanSource": "View Kanban Source",
+  "viewMindSource": "View Mind Map Source",
+  "viewSlidesSource": "View Slides Source",
+  "viewStickySource": "View Sticky Notes Source",
+  "viewWhiteboardSource": "View Whiteboard Source",
+  "waitingForAutosave": "Waiting to autosave",
+  "waitingForSystem": "Waiting for system confirmation…",
+  "wbActualSize": "Zoom to 100%",
+  "wbAlign": "Align",
+  "wbAlignHorizontal": "Align left / center / right",
+  "wbAlignVertical": "Align top / middle / bottom",
+  "wbArrange": "Arrange",
+  "wbArrow": "Arrow",
+  "wbArrowShortcut": "Arrow — A",
+  "wbArrowheadLabel": "{end} arrowhead",
+  "wbArrowheadStyle": "{style, select, none {None} arrow {Arrow} triangle {Triangle} square {Square} dot {Dot} diamond {Diamond} inverted {Inverted} bar {Bar} other {{style}}}",
+  "wbArrowsKey": "Arrows",
+  "wbBottom": "Bottom",
+  "wbBringForward": "Bring Forward",
+  "wbBringToFront": "Bring to Front",
+  "wbBrushEnclose": "Select only what is wrapped",
+  "wbCanvas": "Canvas",
+  "wbCenterHorizontally": "Center Horizontally",
+  "wbCenterVertically": "Center Vertically",
+  "wbCommandBrush": "⌘ with a brush",
+  "wbCommandDrag": "⌘ while dragging",
+  "wbConstrain": "Keep proportions, 15° steps",
+  "wbCopyResize": "Copy, or resize from the center",
+  "wbCurve": "Curve",
+  "wbDarkMode": "Dark mode",
+  "wbDeletePage": "Delete page",
+  "wbDeleteShortcut": "Delete — ⌫",
+  "wbDistributeHorizontally": "Distribute Horizontally",
+  "wbDistributeVertically": "Distribute Vertically",
+  "wbDraw": "Draw",
+  "wbDrawShortcut": "Draw — D",
+  "wbDuplicate": "Duplicate",
+  "wbDuplicateShortcut": "Duplicate — ⌘D",
+  "wbEditText": "Edit text",
+  "wbElbow": "Elbow",
+  "wbEnd": "End",
+  "wbEraser": "Eraser",
+  "wbEraserShortcut": "Eraser — E",
+  "wbExport": "Export",
+  "wbFillStyle": "Fill: {style, select, none {None} semi {Translucent} solid {Solid} pattern {Pattern} fill {Opaque} other {{style}}}",
+  "wbFit": "Zoom to fit",
+  "wbFitSelection": "Zoom to selection",
+  "wbFitShortcut": "Zoom to fit — ⇧1",
+  "wbFlip": "Flip",
+  "wbFlipHorizontal": "Flip Horizontally",
+  "wbFlipVertical": "Flip Vertically",
+  "wbFocusMode": "Focus Mode",
+  "wbFrame": "Frame",
+  "wbFrameShortcut": "Frame — F",
+  "wbGrid": "Show Grid",
+  "wbGridFocus": "Grid / focus mode",
+  "wbGroup": "Group",
+  "wbGroupUngroup": "Group / ungroup",
+  "wbHand": "Hand",
+  "wbHandKey": "H, or hold Space",
+  "wbHandShortcut": "Hand — H",
+  "wbHelpShortcut": "Keyboard shortcuts — ?",
+  "wbHighlighter": "Highlighter",
+  "wbHighlighterShortcut": "Highlighter — Shift+D",
+  "wbInsertImage": "Insert Image",
+  "wbInsertImageShortcut": "Insert image — ⌘U",
+  "wbKeepTool": "Keep tool selected",
+  "wbKeepToolShortcut": "Keep tool selected — Q",
+  "wbKeyboardShortcuts": "Keyboard Shortcuts",
+  "wbKeyboardShortcutsTitle": "Keyboard shortcuts",
+  "wbLaser": "Laser",
+  "wbLaserShortcut": "Laser — K",
+  "wbLayerEdge": "Send to back / bring to front",
+  "wbLayerStep": "Send backward / bring forward",
+  "wbLeft": "Left",
+  "wbLine": "Line",
+  "wbLineShortcut": "Line — L",
+  "wbLock": "Lock",
+  "wbMinimap": "Minimap",
+  "wbMoveToPage": "Move to Page",
+  "wbNewPage": "New page",
+  "wbNote": "Note",
+  "wbNoteShortcut": "Note — N",
+  "wbNudge": "Nudge (⇧ for 10)",
+  "wbNumberedPage": "Page {number}",
+  "wbOpacity": "Opacity",
+  "wbOpacityValue": "Opacity {value, number, percent}",
+  "wbOptionDrag": "⌥ while dragging",
+  "wbPage": "Page",
+  "wbPageName": "Page name",
+  "wbPages": "Pages",
+  "wbRectangleEllipse": "Rectangle / ellipse",
+  "wbRedoShortcut": "Redo — ⇧⌘Z",
+  "wbResetZoomShortcut": "Reset zoom — ⇧0 · Double click to fit",
+  "wbRight": "Right",
+  "wbSelect": "Select",
+  "wbSelectShortcut": "Select — V",
+  "wbSendBackward": "Send Backward",
+  "wbSendToBack": "Send to Back",
+  "wbShapes": "Geo shapes",
+  "wbShapesShortcut": "Rectangle — R · Ellipse — O",
+  "wbShiftDrag": "Shift while dragging",
+  "wbSnap": "Always Snap",
+  "wbSnapFreeArrow": "Snap, or free an arrow",
+  "wbStart": "Start",
+  "wbStrokeStyle": "Stroke: {style, select, draw {Hand-drawn} dashed {Dashed} dotted {Dotted} solid {Solid} other {{style}}}",
+  "wbText": "Text",
+  "wbTextShortcut": "Text — T",
+  "wbToggleLock": "Lock / Unlock",
+  "wbTop": "Top",
+  "wbUndoShortcut": "Undo — ⌘Z",
+  "wbUngroup": "Ungroup",
+  "wbZoom": "Zoom",
+  "wbZoomInOut": "Zoom in / out",
+  "wbZoomInShortcut": "Zoom in — ⌘=",
+  "wbZoomOutShortcut": "Zoom out — ⌘-",
+  "whiteboard": "Whiteboard",
+  "whiteboardBusy": "The whiteboard is being saved or switched",
+  "whiteboardCannotReturn": "Could not return to the whiteboard",
+  "whiteboardCopyImageFailed": "Could not copy whiteboard image",
+  "whiteboardDuplicateProperty": "Duplicate property: {name}",
+  "whiteboardEditFailed": "Could not apply whiteboard edit: {detail}",
+  "whiteboardExportFailed": "Could not export whiteboard: {detail}",
+  "whiteboardExportPNGFailed": "Could not generate a whiteboard image for PNG export",
+  "whiteboardExportSVGFailed": "Could not generate a whiteboard image for SVG export",
+  "whiteboardExported": "Whiteboard exported",
+  "whiteboardFormatDeclaration": "Missing whiteboard format declaration {declaration}",
+  "whiteboardImageCopied": "Whiteboard image copied",
+  "whiteboardInvalidImage": "Image data is invalid or exceeds 25 MiB",
+  "whiteboardMissingParent": "Parent object {name} was not found",
+  "whiteboardNeedsPage": "A whiteboard needs at least one page (## page @id).",
+  "whiteboardNeedsTitle": "Enter a level-one heading (# Title).",
+  "whiteboardOpenedInSource": "Whiteboard opened in Source Mode",
+  "whiteboardParentCycle": "An object is its own ancestor.",
+  "whiteboardPasteFailed": "Could not paste whiteboard content",
+  "whiteboardPropertyFormat": "Write object properties as “- property: value”.",
+  "whiteboardReadImageFailed": "Could not read whiteboard image",
+  "whiteboardSaveImageFailed": "Could not save whiteboard image",
+  "wholeWord": "Whole Word",
+  "workspaceReadFailed": "Could not read workspace: {detail}",
+  "workspaceRoot": "Workspace Root",
+  "zoomIn": "Zoom In",
+  "zoomOut": "Zoom Out"
+}

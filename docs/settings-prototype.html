@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GoNotes · 设置预览</title>
+<style>
+*{box-sizing:border-box} :root{--bg:#fff;--rail:#f6f6f9;--fg:#20212b;--muted:#6b6e7b;--line:#e8e8ef;--accent:#7050cc;--soft:#ede8fc;--well:#f3f3f7;--green:#238263;--shadow:#17133528;color-scheme:light}
+:root.dark{--bg:#23242b;--rail:#1e1f26;--fg:#eeeeF6;--muted:#afb0c0;--line:#393a43;--accent:#b69aff;--soft:#3c3256;--well:#303139;--green:#7fdab3;--shadow:#0005;color-scheme:dark}
+body{margin:0;background:var(--rail);color:var(--fg);font:14px/1.55 'Segoe UI','Microsoft YaHei UI',sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit;accent-color:var(--accent)}button,select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 13px;cursor:pointer;font-size:13px;display:inline-flex;gap:7px;align-items:center;justify-content:center;transition:background .13s}button:hover,select:hover{background:var(--well)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:disabled{opacity:.5;cursor:default}svg{width:18px;height:18px;flex:none;vertical-align:middle;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;fill:none}
+h1,h2,h3,p{margin:0}small,.sub{font-size:12px;color:var(--muted)}.flex,.row,.top,.brand,.foot,.pair{display:flex;align-items:center;gap:10px}.row,.top,.foot{justify-content:space-between}.grow{flex:1;min-width:0}.ghost,.link,.icon{border:0;background:transparent;color:var(--muted);padding:6px}.link{color:var(--accent);padding:5px;font-size:12px}.icon{width:32px;height:32px}.icon:hover,.ghost:hover{color:var(--fg)}.primary{background:#7452d4;color:white;border-color:transparent}.primary:hover{background:#603dc1}
+#desk{display:flex;height:100dvh;overflow:hidden}.tree{width:clamp(218px,20vw,294px);padding:19px 15px;display:flex;flex-direction:column;gap:6px}.tree .brand{padding:0 8px 18px;font-size:16px}.tree .item{padding:8px 11px;display:flex;align-items:center;gap:11px;color:var(--muted);border-radius:7px;white-space:nowrap}.tree .chosen{color:var(--accent);background:var(--soft)}.tree .item svg{width:16px}.tree .folder{color:var(--fg);font-weight:600}.tree .indent{padding-left:32px}.tree hr{width:100%;border:0;border-top:1px solid var(--line);margin:9px 0}
+.paper{flex:1;margin:10px 10px 10px 0;border:1px solid var(--line);border-radius:17px;overflow:auto;background:var(--bg)}.paper>.top{padding:15px 24px;color:var(--muted);font-size:13px}.article{max-width:780px;margin:7vh auto;padding:0 6%;font-size:var(--size);line-height:var(--lh)}.article h1{font-size:1.9em;margin-bottom:14px}.article h3{margin:24px 0 8px}.article blockquote{margin:20px 0;padding:10px 18px;border-left:3px solid var(--accent);color:var(--muted)}.previewTag{font-size:12px;color:var(--muted);padding:4px 9px;background:var(--well);border-radius:6px}
+#shade{position:fixed;inset:0;display:grid;grid-template:100% / 100%;place-items:center;background:#17193142;backdrop-filter:blur(3px);padding:16px} [hidden]{display:none!important}
+.window{display:flex;width:min(864px,100%);height:min(594px,100%);min-height:0;background:var(--bg);box-shadow:0 28px 90px #11142a33,0 5px 19px var(--shadow);border:1px solid var(--line);border-radius:19px;overflow:hidden}
+aside{width:208px;flex:none;background:var(--rail);border-right:1px solid var(--line);padding:26px 14px 14px;display:flex;flex-direction:column}.brand img{width:29px;height:29px}aside .brand{margin:0 10px 29px;font-weight:650;font-size:18px;letter-spacing:-.4px}aside .brand small{font-weight:400;margin-left:2px;font-size:13px}
+nav{display:grid;gap:5px}nav button{font-size:14px;text-align:left;justify-content:start;padding:11px 14px;gap:12px;border:0;background:none;border-radius:9px}nav button svg{color:var(--muted)}nav button.active,nav button.active svg{color:var(--accent);font-weight:600;background:var(--soft)}
+aside .foot{margin-top:auto;padding:12px 6px 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}aside .foot svg{width:15px}.foot button{font-size:12px}
+main{display:flex;flex:1;min-width:0;flex-direction:column}.top.bar{padding:23px 24px 19px 32px}.bar h2{font-size:20px;letter-spacing:-.35px;font-weight:650}.bar .sub{margin-left:auto}
+#page{overflow:auto;flex:1;scrollbar-width:thin;padding:0 32px 25px}.section{margin:18px 0 8px;color:var(--muted);font-size:12px;font-weight:600}.section:first-child{margin-top:4px}.box{border:1px solid var(--line);border-radius:12px;padding:0 17px}.row{min-height:62px;padding:13px 0;gap:15px}.row+.row,.rule{border-top:1px solid var(--line)}.row>.text{min-width:0;flex:1}.label{font-weight:500}.sub{margin-top:3px;line-height:1.65;overflow-wrap:anywhere}.row>.control{flex:none;display:flex;align-items:center;gap:8px}.switch{border:0;background:#c3c5cf;width:38px;height:22px;border-radius:30px;position:relative;padding:0}.switch:after{content:"";background:white;border-radius:50%;width:16px;height:16px;position:absolute;left:3px;box-shadow:0 1px 3px #1112;transition:transform .16s}.switch[aria-checked=true]{background:#7955dd}.switch[aria-checked=true]:after{transform:translateX(16px)}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.theme{display:block;padding:0;border:0;background:none}.theme:hover{background:none;color:var(--accent)}.scene{border:1px solid #0001;display:block;position:relative;height:81px;background:linear-gradient(125deg,#e0d8fa,#c5c2ed);border-radius:10px;overflow:hidden}.theme.selected .scene{outline:2px solid var(--accent);outline-offset:2px}.theme.selected{color:var(--accent);font-weight:600}.mini{position:absolute;inset:13px 15px -5px;background:#fff;border-radius:6px 6px 0 0;box-shadow:0 1px 9px #2920601c;overflow:hidden}.mini:before{content:"";position:absolute;inset:0 69% 0 0;background:#f2f1fa}.mini:after{content:"";position:absolute;left:39%;top:25%;width:32%;height:5px;background:#757181;border-radius:4px;box-shadow:0 14px #dedde8,20px 14px #dedde8,0 24px #dedde8,12px 24px #dedde8,0 34px #dedde8}.mini i{position:absolute;left:5%;top:22%;width:21%;height:7px;background:#d1c3f9;border-radius:2px;box-shadow:0 13px #dedee8,0 26px #dedee8}.moon{background:linear-gradient(130deg,#515372,#323455)}.moon .mini{filter:invert(.88) hue-rotate(180deg)}.half{position:absolute;inset:0;clip-path:polygon(59% 0,100% 0,100% 100%,39% 100%);border:none}.caption{display:block;margin-top:9px;font-size:13px}.tick{position:absolute;top:6px;right:6px;border-radius:50%;background:#7452d4;color:#fff;width:19px;height:19px;display:grid;place-items:center}.tick svg{width:13px;height:13px;stroke-width:3}
+input[type=range]{width:146px;margin:0;cursor:pointer}.amount{font-variant-numeric:tabular-nums;min-width:45px;text-align:right;font-size:13px;color:var(--muted)}
+.sample{background:linear-gradient(125deg,#d7e2fb,#e5ddfc 62%,#eed9f2);border-radius:8px;margin-bottom:12px;overflow:hidden}.dark .sample{background:linear-gradient(125deg,#2f4557,#52476c)}.sheet{background:color-mix(in srgb,var(--bg) var(--alpha),transparent);padding:11px 15px;font-size:var(--size);line-height:var(--lh);overflow-wrap:anywhere}.sheet b{font-size:1.1em}.sheet p{margin:2px 0}
+.more{width:100%;justify-content:start;gap:7px;border:0;border-radius:0;background:none;color:var(--muted);padding:12px 0}.more svg{width:15px}.more:hover{background:none;color:var(--accent)}.more[aria-expanded=true] svg{transform:rotate(90deg)}.hint{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--muted);margin-top:15px;line-height:1.8}.hint svg{width:15px;margin-top:2px}.status{font-size:12px;color:var(--green);display:inline-flex;gap:6px;align-items:center}.status:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}.path{display:flex;align-items:center;gap:7px;font-size:12px;margin-top:7px;color:var(--muted);word-break:break-all}.path svg{width:15px}.hero{text-align:center;margin:10px 0 23px}.hero img{width:62px;height:62px}.hero h2{font-size:23px;margin:6px 0 2px}.hero p{color:var(--muted);font-size:13px}.hero .sub{margin-top:10px}.credits{text-align:center;margin-top:22px;font-size:12px;color:var(--muted)}
+dialog{background:var(--bg);color:var(--fg);width:min(405px,90vw);border:1px solid var(--line);border-radius:16px;padding:23px 25px;box-shadow:0 16px 60px #15152e33}dialog::backdrop{background:#17162945}dialog h3{font-size:17px;margin-bottom:11px}dialog p,dialog li{font-size:13px;line-height:1.85;color:var(--muted);margin:8px 0}dialog ol{padding-left:20px}.actions{margin-top:20px;display:flex;justify-content:end;gap:7px;flex-wrap:wrap}.option{width:100%;justify-content:start;text-align:left;margin-top:7px;padding:10px;overflow-wrap:anywhere}.keyinput{padding:13px;width:100%;border:1px solid var(--line);border-radius:9px;text-align:center;background:var(--well);margin:10px 0}#toast{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);background:var(--fg);color:var(--bg);font-size:13px;padding:10px 18px;box-shadow:0 6px 15px #1111;border-radius:10px;z-index:5}
+@media(max-width:750px){#shade{padding:8px}.window{flex-direction:column;height:100%;border-radius:14px}aside{width:100%;padding:8px;border:0}aside .brand{display:none}aside .foot{border:0;padding:1px 6px;margin:0;order:-1}nav{grid-template-columns:repeat(4,1fr);gap:2px}nav button{font-size:12px;padding:8px 1px;justify-content:center;flex-direction:column;gap:3px;text-align:center}main{min-height:0}.top.bar{padding:15px 15px 10px}#page{padding:0 16px 20px}.row{flex-wrap:wrap;gap:9px}.row>.text{min-width:130px}.box{padding:0 12px}.themes{gap:9px}.scene{height:62px}.mini{inset:10px 6px -3px}.tree{display:none}.paper{margin:6px}.bar h2{font-size:17px}.bar .sub{display:none}input[type=range]{width:112px}.control{max-width:100%;flex-wrap:wrap}.paper>.top{flex-wrap:wrap}}
+</style>
+<div id="desk"></div><div id="shade"><div class="window" role="dialog" aria-modal="true" aria-label="GoNotes">
+<aside><div class="brand" id="logo"></div><nav></nav><div class="foot" id="foot"></div></aside>
+<main><div class="top bar" id="bar"></div><div id="page"></div></main></div></div>
+<dialog id="pop"></dialog><div hidden id="toast" role="status"></div>
+<script>
+const $=q=>document.querySelector(q),logo='<img src="data:image/png;base64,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" alt="">',icons={
+general:'M4 7h6m4 0h6M4 17h10m4 0h2 M10 4v6h4V4z M14 14v6h4v-6z',
+edit:'M12 22a10 10 0 1 1 10-10c0 3-2 4-4 4h-3a2 2 0 0 0-2 3c1 2 0 3-1 3 M7 10h.5M11 6.5h.5M16 8h.5M6.5 14h.5',
+clip:'M13 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8 M9 15l1-4L19 2l3 3-9 9z M17 4l3 3',
+info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v6m0-10v.5',
+close:'M6 6l12 12M18 6 6 18',right:'M9 6l6 6-6 6',check:'M5 12l4 4L19 6',reset:'M3 10a9 9 0 1 1 2 8M3 4v6h6',folder:'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',note:'M6 3h9l4 4v14H5V3z M14 3v5h5M9 12h6m-6 4h5',find:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',gear:'M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',plus:'M12 5v14M5 12h14'};
+const ic=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
+const initial={lang:1,auto:true,restore:true,theme:0,size:16,lh:1.75,opacity:30,blur:3,heading:false,shortcut:'Ctrl+Alt+N',sticky:0,folder:0,connected:true};
+let s={...initial},page=1,more=false,timer,recording=false,code='';
+const os=matchMedia('(prefers-color-scheme:dark)'),en=()=>s.lang===2||(s.lang===0&&!/^zh/i.test(navigator.language)),T=(a,b)=>en()?b:a;
+const pop=$('#pop'),pane=$('#page'),shade=$('#shade'),names=()=>[T('通用','General'),T('外观与编辑','Appearance & editing'),T('快记与剪藏','Capture & clipping'),T('关于 GoNotes','About GoNotes')];
+const act=(id,text,cls='')=>'<button class="'+cls+'" data-act="'+id+'">'+text+'</button>',sub=t=>t?'<div class="sub">'+t+'</div>':'',row=(name,detail,ctl)=>'<div class="row"><div class="text"><div class="label">'+name+'</div>'+sub(detail)+'</div><div class="control">'+ctl+'</div></div>',group=(title,inner)=>(title?'<div class="section">'+title+'</div>':'')+'<div class="box">'+inner+'</div>',hint=t=>'<div class="hint">'+ic('info')+'<span>'+t+'</span></div>';
+function toggle(key,label){return '<button class="switch" role="switch" aria-label="'+label+'" aria-checked="'+s[key]+'" data-act="toggle:'+key+'"></button>'}
+function select(key,label,options){return '<select aria-label="'+label+'" data-key="'+key+'">'+options.map((x,i)=>'<option value="'+i+'" '+(s[key]===i?'selected':'')+'>'+x+'</option>').join('')+'</select>'}
+function slider(key,label,min,max,step,unit){return '<output class="amount" id="out'+key+'">'+s[key]+unit+'</output><input type="range" aria-label="'+label+'" data-key="'+key+'" data-unit="'+unit+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+s[key]+'">'}
+function apply(){
+ const root=document.documentElement;root.classList.toggle('dark',s.theme===2||(!s.theme&&os.matches));root.lang=en()?'en':'zh-Hans';
+ for(const [key,value] of Object.entries({size:s.size+'px',lh:s.lh,alpha:(s.blur?s.opacity:100)+'%'}))root.style.setProperty('--'+key,value);
+ const sample=$('.sample');if(sample){sample.style.backgroundSize=['100%','110%','150%','190%'][s.blur];sample.querySelector('.sheet').style.backdropFilter='blur('+[0,2,8,20][s.blur]+'px)'}
+}
+function general(){
+ const lang=T('界面语言','Language'),resume=T('启动时恢复上次工作区','Restore workspace on launch');
+ return group(T('启动与语言','Startup and language'),row(lang,'',select('lang',lang,[T('跟随系统','System default'),'简体中文','English']))+row(resume,T('同时打开上次关闭时正在编辑的文件。','Reopen the last file as well.'),toggle('restore',resume)))+
+ group(T('系统集成','System integration'),row(T('默认打开 Markdown 文件','Default app for Markdown'),T('双击 .md 文件时使用 GoNotes 打开。','Open .md files in GoNotes from File Explorer.'),act('default',T('设置方法','How to set up')))+row(T('关闭窗口后','When you close the window'),T('GoNotes 留在系统托盘，快记和剪藏仍可使用。','GoNotes stays in the system tray for capture and clipping.'),act('tray',T('如何退出？','How to quit'),'link')));
+}
+function appearance(){
+ const card='<span class="mini"><i></i></span>',title=T('用文件名作为一级标题','Use filename as heading');
+ let tiles=[T('跟随系统','System'),T('浅色','Light'),T('深色','Dark')].map((n,i)=>'<button class="theme '+(s.theme===i?'selected':'')+'" data-act="theme:'+i+'" aria-pressed="'+(s.theme===i)+'"><span class="scene '+(i===2?'moon':'')+'">'+card+(i===0?'<span class="scene moon half">'+card+'</span>':'')+(s.theme===i?'<span class="tick">'+ic('check')+'</span>':'')+'</span><span class="caption">'+n+'</span></button>').join('');
+ return '<div class="section">'+T('主题','Theme')+'</div><div class="themes">'+tiles+'</div>'+
+ group(T('编辑器','Editor'),row(T('正文字号','Text size'),'',slider('size',T('字号','Text size'),12,22,1,' px'))+
+ '<div class="sample"><div class="sheet"><b>'+T('山间来信','A letter from the hills')+'</b><p>'+T('清晨的雾慢慢散去，山脚下的小路露了出来。','As the morning mist lifted, the path below came into view.')+'</p></div></div>'+
+ '<div class="rule">'+row(title,T('仅用于新建的普通 Markdown 笔记。','For new plain Markdown notes only.'),toggle('heading',title))+'</div>')+
+ '<div class="row" style="padding:0;min-height:48px"><button class="more" aria-expanded="'+more+'" data-act="more">'+ic('right')+T('更多外观设置','More appearance settings')+'</button><div class="control">'+act('resetVisual',T('恢复默认外观','Reset appearance'),'link')+'</div></div>'+
+ (more?group('',row(T('行高','Line height'),'',slider('lh',T('行高','Line height'),1.4,2.2,.05,''))+row(T('背景材质','Background material'),'',select('blur',T('背景材质','Background material'),en()?['None','Subtle','Medium','Strong']:['无','轻微','中等','强']))+row(T('卡片不透明度','Card opacity'),!s.blur?T('无背景材质时，卡片完全不透明。','Without material, cards are opaque.'):'',s.blur?slider('opacity',T('不透明度','Opacity'),30,100,1,'%'):'100%')):'');
+}
+const paths={sticky:['Documents/GoNotes/inbox.sticky.md','Notes/灵感.sticky.md','Notes/工作.sticky.md'],folder:['Documents/GoNotes/Clippings','Notes/网页剪藏','Notes/阅读资料']};
+const path=k=>'<div class="path">'+ic(k==='sticky'?'note':'folder')+paths[k][s[k]]+'</div>';
+function capture(){
+ const dest=(key,name,detail)=>row(name,detail+path(key), (s[key]?act('restore:'+key,T('恢复默认','Restore'),'link'):'')+act('choose:'+key,T('更改','Change')));
+ return group(T('快记与网页选区','Quick capture and web selections'),dest('sticky',T('默认便签集','Default collection'),T('快记和网页上选中的文字都追加到这里。','Both shortcuts and clipped selections append here.'))+row(T('全局快记快捷键','Global shortcut'),'',act('hotkey',s.shortcut||T('已停用','Disabled'))))+
+ group(T('整页剪藏','Full-page clipping'),dest('folder',T('保存目录','Destination folder'),T('每个网页单独保存为一篇 Markdown 笔记。','Each page becomes a new Markdown note.')))+
+ group(T('浏览器','Browser'),row('GoNotes Web Clipper',s.connected?'<span class="status">'+T('剪藏协议已注册','Protocol registered')+'</span>':T('剪藏协议未注册，无法唤起 GoNotes。','Register the protocol to launch GoNotes.'),act(s.connected?'extension':'repair',s.connected?T('安装说明','Setup guide'):T('重新注册','Register'),'link')))+
+ '<div style="text-align:right">'+act('simulate',T(s.connected?'预览连接异常':'返回正常状态',s.connected?'Simulate connection error':'Restore connection'),'ghost')+'</div>';
+}
+function about(){
+ return '<div class="hero">'+logo+'<h2>GoNotes</h2><p>'+T('版本','Version')+' 0.6.0</p>'+sub(T('本地优先的 Markdown 笔记应用','A local-first Markdown notebook'))+'</div>'+
+ group('',row(T('应用更新','App updates'),T('当前版本尚未配置自动更新。','Automatic updates are not configured in this build.'),act('future',T('模拟发布版','Simulate release'),'link'))+row(T('使用帮助','Help'),'',act('help',T('查看','View')+ic('right'),'link'))+row(T('开源许可与致谢','Licenses and credits'),'',act('license',T('查看','View')+ic('right'),'link')))+
+ '<p class="credits">'+T('感谢原作者 Carl Chen（CarlOpenLab）及开源社区','With thanks to Carl Chen (CarlOpenLab) and the open source community')+'</p>';
+}
+function desk(){
+ const item=(k,t,cls='')=>'<div class="item '+cls+'">'+ic(k)+t+'</div>';
+ $('#desk').innerHTML='<div class="tree"><div class="brand">'+logo+'GoNotes</div>'+item('find',T('搜索笔记','Search notes'))+item('clip',T('全局便签集','Quick notes'))+'<hr>'+item('folder',T('我的笔记','My notes'),'folder')+item('note',T('山间来信','A letter from the hills'),'indent chosen')+item('note',T('周末散步','Weekend walk'),'indent')+item('folder',T('阅读摘录','Reading'),'folder')+item('folder',T('网页剪藏','Clippings'),'folder')+'<div class="grow"></div>'+act('open',ic('gear')+T('设置','Settings'),'ghost')+'</div>'+
+ '<div class="paper"><div class="top"><span class="previewTag">'+T('原型预览','Prototype')+'</span><span class="grow">'+T('我的笔记 / 山间来信.md','My notes / A letter from the hills.md')+'</span>'+act('open',ic('gear')+T('打开设置','Open settings'))+'</div><div class="article"><h1>'+T('山间来信','A letter from the hills')+'</h1><p>'+T('清晨的雾慢慢散去，山脚下的小路露了出来。窗外传来几声鸟鸣，落在纸上，成了今天的第一行字。','As the morning mist lifted, the path below came into view. A few notes of birdsong found their way onto the page.')+'</p><blockquote>'+T('把路上遇见的好风景，留给以后的自己。','Save a little of the view for a future afternoon.')+'</blockquote><h3>'+T('今天的记录','Today’s notes')+'</h3><p>'+T('沿着溪水往上走，穿过松林，去看山背后的湖。','Follow the creek through the pines to the lake beyond the hills.')+'</p></div></div>';
+}
+function render(keep=false){
+ let scroll=keep?pane.scrollTop:0;
+ $('#logo').innerHTML=logo+'GoNotes <small>'+T('设置','Settings')+'</small>';
+ $('nav').innerHTML=names().map((n,i)=>act('page:'+i,ic(['general','edit','clip','info'][i])+n,i===page?'active':'')).join('');
+ $('#foot').innerHTML='<span>'+T('原型预览','Prototype')+'</span>'+act('reset',ic('reset')+T('重置','Reset'),'ghost');
+ $('#bar').innerHTML='<h2>'+names()[page]+'</h2><span class="sub">'+(page===3?'':T('更改即时预览','Live preview'))+'</span><button class="icon" data-act="close" aria-label="'+T('关闭','Close')+'">'+ic('close')+'</button>';
+ pane.innerHTML=[general,appearance,capture,about][page]();desk();apply();pane.scrollTop=scroll;
+ $('#desk').inert=!shade.hidden;
+}
+function notice(t){let el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(timer);timer=setTimeout(()=>el.hidden=true,2300)}
+function dialog(title,body,buttons=''){
+ pop.innerHTML='<h3>'+title+'</h3>'+body+'<div class="actions">'+act('cancel',buttons?T('取消','Cancel'):T('知道了','Done'),'ghost')+buttons+'</div>';pop.showModal()
+}
+function dismiss(){recording=false;pop.close()}
+function close(){shade.hidden=true;$('#desk').inert=false;$('#desk .paper button').focus()}
+const sim=()=>'<p>'+T('仅模拟操作，不会改动系统、文件或应用设置。','This preview never changes your system, files or app settings.')+'</p>';
+function run(id){
+ const [op,arg]=id.split(':');
+ switch(op){
+ case 'page':$('#toast').hidden=true;page=+arg;render();$('nav .active').focus({preventScroll:true});break;
+ case 'close':close();break;
+ case 'open':shade.hidden=false;render();$('nav .active').focus();break;
+ case 'cancel':dismiss();break;
+ case 'toggle':s[arg]=!s[arg];render(true);pane.querySelector('[role=switch]').focus({preventScroll:true});break;
+ case 'theme':s.theme=+arg;render(true);$('.selected').focus();break;
+ case 'more':more=!more;render(true);$('.more').focus({preventScroll:true});if(more)pane.scrollTop=Math.max(0,pane.scrollHeight-pane.clientHeight-2);break;
+ case 'resetVisual':for(let k of ['theme','size','lh','opacity','blur'])s[k]=initial[k];render(true);notice(T('已恢复默认外观','Appearance reset'));break;
+ case 'reset':s={...initial};more=false;render();notice(T('已重置原型，未更改应用设置','Prototype reset. App settings are unchanged.'));break;
+ case 'default':dialog(T('设置默认打开方式','Default app'),'<p>'+T('在 Windows 文件资源管理器中右键单击 .md 文件，选择「打开方式」→「选择其他应用」，选中 GoNotes，再选择「始终」。','Right-click a .md file in File Explorer. Choose Open with → Choose another app → GoNotes → Always.')+'</p>'+sim());break;
+ case 'tray':dialog(T('完全退出 GoNotes','Quit GoNotes'),'<p>'+T('右键单击 Windows 系统托盘中的 GoNotes 图标，选择「退出 GoNotes」。退出后全局快捷键将暂停。','Right-click GoNotes in the system tray and choose Quit GoNotes. Global shortcuts stop when you quit.')+'</p>');break;
+ case 'choose':dialog(arg==='sticky'?T('选择便签集','Choose collection'):T('选择保存目录','Choose folder'),sim()+paths[arg].map((p,i)=>act('pick:'+arg+i,ic(arg==='sticky'?'note':'folder')+p+(i===s[arg]?ic('check'):''),'option')).join(''));break;
+ case 'pick':dismiss();s[arg.slice(0,-1)]=+arg.slice(-1);render(true);break;
+ case 'restore':s[arg]=0;render(true);break;
+ case 'hotkey':code=s.shortcut;recording=true;dialog(T('全局快记快捷键','Capture shortcut'),'<p>'+T('在下方按下组合键。清空后应用即可停用。','Press a key combination below. Clear and apply to disable.')+'</p><input id="keys" class="keyinput" aria-label="Shortcut" readonly value="'+code+'"><small id="err">'+T('仅预览，不注册系统快捷键。','Preview only. No shortcut is registered.')+'</small>',act('clear',T('清空','Clear'))+act('apply',T('应用','Apply'),'primary'));$('#keys').focus();break;
+ case 'clear':code='';$('#keys').value='';$('#err').textContent=T('应用后将停用快记快捷键','Apply to disable');$('#keys').focus();break;
+ case 'apply':s.shortcut=code;dismiss();render(true);notice(T('快捷键预览已更新','Shortcut preview changed'));break;
+ case 'simulate':s.connected=!s.connected;render(true);break;
+ case 'repair':s.connected=true;render(true);notice(T('已模拟重新注册','Registration simulated'));break;
+ case 'extension':dialog(T('安装浏览器扩展','Set up Web Clipper'),'<ol><li>'+T('解压 GoNotes Web Clipper 压缩包。','Unzip GoNotes Web Clipper.')+'</li><li>'+T('打开 Chrome 扩展程序页，启用开发者模式。','Enable developer mode on the Chrome extensions page.')+'</li><li>'+T('点击「加载已解压的扩展程序」，选择包含 manifest.json 的文件夹。','Load the unpacked folder containing manifest.json.')+'</li></ol><p>'+T('协议注册状态无法判断扩展是否已经安装。','Protocol registration does not verify extension installation.')+'</p>');break;
+ case 'help':dialog(T('使用帮助','Quick help'),'<p>'+T('从「文件」打开笔记文件夹。使用快速打开查找文件，在网页中选中文字并右键添加到 GoNotes 便签。','Open a folder from File. Use Quick Open to find a file, or right-click a web selection to add it to GoNotes.')+'</p>');break;
+ case 'license':dialog(T('开源许可与致谢','Licenses and credits'),'<p>Copyright © 2025 Carl Chen (CarlOpenLab) · MIT</p><p>'+T('GoNotes 桌面端基于 Muse 0.6.0 开发。感谢 MyGo、godraw、Defuddle、Lucide 和 Shantell Sans 等项目的贡献者。','GoNotes builds on Muse 0.6.0. Thanks to the contributors of MyGo, godraw, Defuddle, Lucide and Shantell Sans.')+'</p><p>'+T('完整许可见项目中的 LICENSE、NOTICE.md 和 THIRD_PARTY_NOTICES.md。','See LICENSE, NOTICE.md and THIRD_PARTY_NOTICES.md in the project.')+'</p>');break;
+ case 'future':dialog(T('发布版更新预览','Release preview'),sim()+row(T('自动检查更新','Check automatically'),T('在后台检查，下载前询问。','Ask before downloading.'),toggle('auto',T('自动检查','Automatic checks')))+act('check',T('检查更新','Check for updates'),'primary')+'<p id="update"></p>');break;
+ case 'check':$('#update').textContent=T('模拟检查完成，已是最新版本。','Simulated check complete. Up to date.');break;
+ }
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ if(b.dataset.act==='toggle:auto'){s.auto=!s.auto;b.setAttribute('aria-checked',s.auto);return}
+ run(b.dataset.act)
+});
+pane.addEventListener('input',e=>{let el=e.target;if(el.type!=='range')return;s[el.dataset.key]=+el.value;$('#out'+el.dataset.key).textContent=el.value+el.dataset.unit;apply()});
+pane.addEventListener('change',e=>{let el=e.target;if(el.tagName!=='SELECT')return;s[el.dataset.key]=+el.value;render(true);pane.querySelector('select').focus({preventScroll:true})});
+document.addEventListener('keydown',e=>{
+ if(pop.open){
+ if(recording&&e.target.id==='keys'&& !['Tab','Escape','Enter'].includes(e.key)){
+ e.preventDefault();if(['Control','Shift','Alt','Meta'].includes(e.key))return;
+ if(['Delete','Backspace'].includes(e.key)){run('clear');return}
+ if(!(e.ctrlKey||e.altKey||e.metaKey)||!/^[a-z0-9]$/i.test(e.key)){$('#err').textContent=T('请使用 Ctrl 或 Alt 加字母或数字。','Use Ctrl or Alt with a letter or number.');return}
+ code=[e.ctrlKey&&'Ctrl',e.altKey&&'Alt',e.shiftKey&&'Shift',e.metaKey&&'Win',e.key.toUpperCase()].filter(Boolean).join('+');$('#keys').value=code;$('#err').textContent=T('点击应用或按回车确认','Press Enter to apply');
+ }else if(recording&&e.key==='Enter'&&e.target.id==='keys'){e.preventDefault();run('apply')}return}
+ if(e.key==='Escape'&&!shade.hidden)close();
+ if(e.ctrlKey&&e.key===','){e.preventDefault();run('open')}
+});
+pop.addEventListener('close',()=>recording=false);os.addEventListener('change',apply);render();
+</script></html>

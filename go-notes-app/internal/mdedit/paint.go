@@ -1,0 +1,469 @@
+package mdedit
+
+import (
+	"sort"
+	"strconv"
+	"time"
+
+	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/ui/markdown/parser"
+
+	"go-notes-app/locales"
+)
+
+const blink = 530 * time.Millisecond
+
+// paint draws the document: the leaves in view, the selection, what a
+// search found, and the caret.
+func (e *Editor) paint(p *ui.Painter, r ui.Rect) {
+	e.elemRect = r
+	if r.W != e.elemW && r.W > 0 {
+		// The width changed since the layout: lay out again next frame.
+		e.elemW = r.W
+		e.invalidate()
+	}
+	t := p.Theme()
+	vis := p.Visible()
+	top, bottom := vis.Y-r.Y-40, vis.Y-r.Y+vis.H+40
+	ox, oy := r.X, r.Y
+
+	// The containers' chrome: quotation bars from their first leaf to their
+	// last.
+	type bar struct{ x, y0, y1 float32 }
+	bars := map[int]*bar{}
+	var order []int
+	for _, l := range e.leaves {
+		x := e.colX
+		for _, c := range l.conts {
+			if c.kind == cQuote {
+				b := bars[c.id]
+				if b == nil {
+					b = &bar{x: x, y0: l.y, y1: l.y + l.h}
+					bars[c.id] = b
+					order = append(order, c.id)
+				}
+				b.y1 = l.y + l.h
+			}
+			x += e.indentOf([]cont{c})
+		}
+	}
+	for _, id := range order {
+		b := bars[id]
+		if b.y1 < top || b.y0 > bottom {
+			continue
+		}
+		p.Fill(ui.Rect{X: ox + b.x + 1, Y: oy + b.y0 - 2, W: 3, H: b.y1 - b.y0 + 4}, e.lk.quoteBar, 1.5)
+	}
+
+	a, z := e.selection()
+	for _, l := range e.leaves {
+		if l.y+l.h < top || l.y > bottom {
+			continue
+		}
+		e.paintMarkers(p, l, ox, oy)
+		switch l.kind {
+		case kTable:
+			e.paintTable(p, l, ox, oy, t)
+			for _, row := range l.tab.rows {
+				for _, cell := range row {
+					e.paintUnit(p, cell, ox, oy, a, z)
+				}
+			}
+		default:
+			e.paintUnit(p, l, ox, oy, a, z)
+		}
+	}
+	if hint := e.hint(); hint != "" {
+		e.paintHint(p, hint, ox, oy)
+	}
+	e.paintCaret(p, ox, oy)
+}
+
+// paintUnit draws a leaf or a cell: its panel, what is found and selected
+// in it, its text and its objects.
+func (e *Editor) paintUnit(p *ui.Painter, u *leaf, ox, oy float32, a, z int) {
+	v := u.view
+	if v == nil {
+		return
+	}
+	x, y := ox+u.x, oy+u.y
+	box := ui.Rect{X: x, Y: y, W: u.w, H: u.h}
+	if v.panel {
+		p.Fill(box, e.lk.panel, 6)
+	}
+	if u.kind == kRule && v.layout == nil {
+		p.Fill(ui.Rect{X: x, Y: y + u.h/2 - 0.75, W: u.w, H: 1.5}, e.lk.border.Alpha(1), 0)
+	}
+	if v.layout != nil {
+		lx, ly := x+v.tx, y+v.ty
+		first := sort.Search(len(e.highlights), func(i int) bool { return e.highlights[i].End >= u.lineStart })
+		for i := first; i < len(e.highlights) && e.highlights[i].Start <= u.end; i++ {
+			h := e.highlights[i]
+			col := ui.RGBA(250, 204, 21, 0.35)
+			if i == e.current {
+				col = ui.RGBA(250, 150, 20, 0.55)
+			}
+			e.fillRange(p, u, v, h.Start, h.End, lx, ly, col)
+		}
+		if a != z {
+			sel := e.lk.selection
+			if !e.focused {
+				sel = sel.Alpha(0.6)
+			}
+			e.fillRange(p, u, v, a, z, lx, ly, sel)
+		}
+		if v.diagram == nil {
+			p.TextLayout(v.layout, lx, ly, e.lk.text)
+		}
+		e.paintObjects(p, v, lx, ly)
+	} else if a != z && a <= leafLo(u) && z >= u.end {
+		p.Fill(box, e.lk.selection, 4)
+	}
+	if v.block != nil {
+		e.paintObject(p, v.block, ui.Rect{X: x + v.bx, Y: y + v.by, W: v.block.w, H: v.block.h})
+	}
+	if v.diagram != nil {
+		e.paintDiagram(p, u, v, ox, oy)
+	}
+	if v.label != "" && !v.reveal && v.panel {
+		size := e.lk.size
+		sp := ui.Span{Text: v.label, Size: size * 0.7, Color: e.lk.muted.Alpha(0.75)}
+		w, _ := p.MeasureText(0, sp)
+		lx := x + u.w - w - size*0.6
+		p.RichText(lx, y+size*0.35, 0, sp)
+		if isMermaid(u) {
+			e.paintDiagramToggle(p, u, lx, y)
+		}
+	}
+}
+
+// paintDiagramToggle draws the control at a Mermaid block's corner that
+// shows its source, or brings its diagram back, a faint pill under it
+// while the pointer is there.
+func (e *Editor) paintDiagramToggle(p *ui.Painter, l *leaf, labelX, top float32) {
+	action := locales.Source()
+	if l.view != nil && l.view.diagram == nil {
+		action = locales.Diagram()
+	}
+	size := e.lk.size * 0.7
+	sp := ui.Span{Text: action, Size: size, Color: e.lk.accent}
+	w, h := p.MeasureText(0, sp)
+	x := labelX - w - e.lk.size*0.8
+	y := top + e.lk.size*0.35
+	hot := e.pointerY >= l.y && e.pointerY <= l.y+e.lk.size*1.4 &&
+		e.pointerX >= l.x && e.pointerX <= l.x+l.w
+	if hot {
+		p.Fill(ui.Rect{X: x - 4, Y: y - 2, W: w + 8, H: h + 4}, e.lk.accent.Alpha(0.12), 4)
+	}
+	p.RichText(x, y, 0, sp)
+}
+
+// diagramBox returns the box a diagram leaf draws in: the leaf's box
+// without the code padding, at the origin ox, oy, and the diagram's
+// natural width.
+func (e *Editor) diagramBox(l *leaf, v *leafView, ox, oy float32) (ui.Rect, float32) {
+	pad := e.lk.size * codePadY
+	box := ui.Rect{X: ox + l.x, Y: oy + l.y + pad, W: l.w, H: max(l.h-2*pad, 1)}
+	return box, v.diagram.Width()
+}
+
+// paintDiagram draws a diagram in its leaf, clipped to the column and
+// scrolled sideways when it is wider than the column, with a scroll bar
+// under it.
+func (e *Editor) paintDiagram(p *ui.Painter, u *leaf, v *leafView, ox, oy float32) {
+	box, contentW := e.diagramBox(u, v, ox, oy)
+	off := float32(0)
+	if contentW > box.W {
+		off = min(max(v.diagX, 0), contentW-box.W)
+	}
+	p.Clip(box, 6, func() {
+		v.diagram.Draw(p, ui.Rect{X: box.X - off, Y: box.Y, W: max(contentW, box.W), H: box.H}, p.Theme())
+	})
+	if contentW > box.W {
+		track, thumb := diagramBarRects(box, contentW, off)
+		hot := track.Contains(e.pointerX, e.pointerY)
+		e.paintDiagramBar(p, track, thumb, hot || e.diagDrag != nil && e.diagDrag.leaf == u)
+	}
+}
+
+// diagramBarRects returns the track and the thumb of a diagram's scroll
+// bar under box, for a diagram contentW wide scrolled by off.
+func diagramBarRects(box ui.Rect, contentW, off float32) (track, thumb ui.Rect) {
+	const barH = 5
+	track = ui.Rect{X: box.X + 2, Y: box.Y + box.H + 2, W: max(box.W-4, 1), H: barH}
+	frac := box.W / contentW
+	tw := min(max(track.W*frac, 28), track.W)
+	at := float32(0)
+	if maxOff := contentW - box.W; maxOff > 0 {
+		at = min(max(off/maxOff, 0), 1)
+	}
+	thumb = ui.Rect{X: track.X + (track.W-tw)*at, Y: track.Y, W: tw, H: track.H}
+	return track, thumb
+}
+
+// paintDiagramBar draws a diagram's scroll bar: a faint track, and a thumb
+// showing how much of the diagram shows.
+func (e *Editor) paintDiagramBar(p *ui.Painter, track, thumb ui.Rect, hot bool) {
+	col := p.Theme().Scrollbar
+	if hot {
+		col = e.lk.accent.Alpha(0.7)
+	}
+	p.Fill(track, e.lk.border.Alpha(0.16), 2.5)
+	p.Fill(thumb, col, 2.5)
+}
+
+// fillRange fills the part of the source range [a, z) that shows in a
+// unit.
+func (e *Editor) fillRange(p *ui.Painter, u *leaf, v *leafView, a, z int, lx, ly float32, col ui.Color) {
+	lo, hi := u.lineStart, u.end
+	if z < lo || a > hi || v.empty {
+		return
+	}
+	da := v.disp.looseDisp(max(a, lo) - u.lineStart)
+	dz := v.disp.looseDisp(min(z, hi) - u.lineStart)
+	if dz <= da {
+		return
+	}
+	for _, r := range v.layout.SelectionRects(ui.TextInputRange{Start: da, End: dz}) {
+		r.X += lx
+		r.Y += ly
+		p.Fill(r, col, 2)
+	}
+}
+
+// looseDisp returns the display offset of any source offset (relative): of
+// the piece holding it, or the edge of the next piece.
+func (d *display) looseDisp(rel int) int {
+	for i := range d.pieces {
+		pc := &d.pieces[i]
+		if rel > pc.s1 {
+			continue
+		}
+		if rel <= pc.s0 {
+			return pc.d0
+		}
+		if pc.kind == pText {
+			return pc.d0 + ui.UTF16Len(pc.text[:min(rel-pc.s0, len(pc.text))])
+		}
+		return pc.d1
+	}
+	if len(d.pieces) == 0 {
+		return 0
+	}
+	return d.pieces[len(d.pieces)-1].d1
+}
+
+// paintObjects draws the images and formulas inside a layout's lines.
+func (e *Editor) paintObjects(p *ui.Painter, v *leafView, lx, ly float32) {
+	if !v.disp.hasObjects {
+		return
+	}
+	for _, o := range v.layout.Objects() {
+		for i := range v.disp.pieces {
+			pc := &v.disp.pieces[i]
+			if pc.obj != nil && pc.d0 == o.Index {
+				r := o.Rect
+				r.X += lx
+				r.Y += ly
+				e.paintObject(p, pc.obj, r)
+				break
+			}
+		}
+	}
+}
+
+// paintObject draws an image or a formula in r, or a placeholder for an
+// image not loaded.
+func (e *Editor) paintObject(p *ui.Painter, o *object, r ui.Rect) {
+	if o.bmp != nil {
+		p.Image(o.bmp, r, ui.Contain)
+		return
+	}
+	p.Fill(r, e.lk.panel, 6)
+	p.Stroke(r, e.lk.border, 6, 1)
+	label := "🖼 " + o.alt
+	if o.alt == "" {
+		label = locales.ImagePlaceholder()
+	}
+	sp := ui.Span{Text: label, Size: e.lk.size * 0.8, Color: e.lk.muted}
+	w, h := p.MeasureText(r.W-16, sp)
+	p.Clip(r, 6, func() {
+		p.RichText(r.X+max((r.W-w)/2, 8), r.Y+(r.H-h)/2, r.W-16, sp)
+	})
+}
+
+// paintMarkers draws the markers of the items a leaf opens: bullets,
+// numbers, check boxes, and a footnote's label.
+func (e *Editor) paintMarkers(p *ui.Painter, l *leaf, ox, oy float32) {
+	if len(l.firstOf) == 0 {
+		return
+	}
+	baseline := l.y + e.lk.size*1.1
+	if v := l.view; v != nil && v.layout != nil {
+		if lines := v.layout.Lines(); len(lines) > 0 {
+			baseline = l.y + v.ty + lines[0].Baseline
+		}
+	}
+	for _, k := range l.firstOf {
+		c := l.conts[k]
+		x0 := e.colX + e.indentOf(l.conts[:k])
+		w := e.indentOf(l.conts[k : k+1])
+		switch c.kind {
+		case cItem:
+			e.paintItemMarker(p, c, ox+x0, oy+baseline, w)
+		case cFootnote:
+			sp := ui.Span{Text: "[^" + c.label + "]", Size: e.lk.size * 0.75, Color: e.lk.accent}
+			fm := ui.Font{Family: e.lk.font, Size: sp.Size}.Metrics()
+			p.RichText(ox+x0, oy+baseline-fm.Ascent, w, sp)
+		}
+	}
+}
+
+// paintItemMarker draws an item's marker in the column from x, w wide, on
+// the baseline.
+func (e *Editor) paintItemMarker(p *ui.Painter, c cont, x, baseline, w float32) {
+	s := e.lk.size
+	if c.task != parser.NoTask {
+		box := s * 0.95
+		r := ui.Rect{X: x + w - box - s*0.45, Y: baseline - s*0.82, W: box, H: box}
+		if c.task == parser.Checked {
+			p.Fill(r, e.lk.accent, 3.5)
+			path := ui.Path{}
+			path.MoveTo(r.X+r.W*0.24, r.Y+r.H*0.52)
+			path.LineTo(r.X+r.W*0.43, r.Y+r.H*0.7)
+			path.LineTo(r.X+r.W*0.77, r.Y+r.H*0.32)
+			p.StrokePath(&path, 1.8, ui.RGB(255, 255, 255))
+		} else {
+			p.Stroke(r, e.lk.muted.Alpha(0.8), 3.5, 1.3)
+		}
+		return
+	}
+	text := "•"
+	size := s
+	if c.ordered {
+		text = strconv.Itoa(c.num) + string(c.marker)
+	} else {
+		switch c.depth % 3 {
+		case 1:
+			text = "◦"
+		case 2:
+			text = "▪"
+			size = s * 0.8
+		}
+	}
+	sp := ui.Span{Text: text, Size: size, Color: e.lk.muted}
+	if c.ordered {
+		sp.Features = "tnum"
+	}
+	fm := ui.Font{Family: e.lk.font, Size: size}.Metrics()
+	tw, _ := p.MeasureText(0, sp)
+	p.RichText(x+w-tw-s*0.45, baseline-fm.Ascent, 0, sp)
+}
+
+// paintTable draws a table's grid and its header row's fill.
+func (e *Editor) paintTable(p *ui.Painter, l *leaf, ox, oy float32, t *ui.Theme) {
+	g := l.geom
+	if g == nil {
+		return
+	}
+	x, y := ox+l.x, oy+l.y
+	if len(g.rowY) > 1 {
+		p.Fill(ui.Rect{X: x, Y: y, W: g.w, H: g.rowY[1]}, e.lk.panel, 0)
+	}
+	line := e.lk.border.Alpha(1)
+	if !e.lk.dark {
+		line = ui.RGBA(0, 0, 0, 0.12)
+	} else {
+		line = ui.RGBA(255, 255, 255, 0.14)
+	}
+	for _, ry := range g.rowY {
+		p.Fill(ui.Rect{X: x, Y: y + ry - 0.5, W: g.w, H: 1}, line, 0)
+	}
+	h := g.rowY[len(g.rowY)-1]
+	for _, cx := range g.colX {
+		p.Fill(ui.Rect{X: x + cx - 0.5, Y: y, W: 1, H: h}, line, 0)
+	}
+}
+
+// paintCaret draws the caret, blinking, while the editor has the focus.
+func (e *Editor) paintCaret(p *ui.Painter, ox, oy float32) {
+	if !e.focused || e.anchor != e.caret && e.compose == "" {
+		return
+	}
+	phase := p.Now().Sub(e.blinkStart)
+	if phase < 30*time.Second {
+		p.After(blink - phase%blink)
+	}
+	if e.compose == "" && phase%(2*blink) >= blink {
+		return
+	}
+	r, ok := e.composeCaretRect()
+	if !ok {
+		r, ok = e.caretRect(e.caret)
+	}
+	if !ok {
+		return
+	}
+	h := r.H
+	p.Fill(ui.Rect{X: ox + r.X - 0.75, Y: oy + r.Y, W: 1.75, H: h}, e.lk.caret, 0.5)
+}
+
+// composeCaretRect returns the caret's box inside the composition of an
+// input method.
+func (e *Editor) composeCaretRect() (ui.Rect, bool) {
+	if e.compose == "" {
+		return ui.Rect{}, false
+	}
+	us := e.units()
+	i := e.unitIndex(us, e.caret)
+	if i < 0 {
+		return ui.Rect{}, false
+	}
+	u := us[i]
+	v := u.view
+	if v == nil || v.layout == nil {
+		return ui.Rect{}, false
+	}
+	for _, pc := range v.disp.pieces {
+		if pc.kind == pDeco && pc.text == e.compose && pc.s0+u.lineStart == e.caret {
+			r := v.layout.Caret(pc.d0 + min(e.composeSel.End, pc.d1-pc.d0))
+			r.X += u.x + v.tx
+			r.Y += u.y + v.ty
+			return r, true
+		}
+	}
+	return ui.Rect{}, false
+}
+
+// hintLayout shapes the hint of the empty line l: what the hint looks like
+// where what is typed there will show, in the line's own font. It is the
+// title's font on the title's line, and the body's on a line of the body,
+// so that the hint is the size of what replaces it.
+func (e *Editor) hintLayout(l *leaf, hint string) *ui.TextLayout {
+	if l == nil || l.view == nil {
+		return nil
+	}
+	col := e.lk.muted.Alpha(0.6)
+	return ui.ShapeRichTextWith([]ui.Span{{Text: hint, Color: col}}, l.view.font, ui.TextShape{Width: l.w})
+}
+
+// paintHint draws the hint of the empty line in the line's own font, where
+// what is typed there will show: the title's in the title's size.
+func (e *Editor) paintHint(p *ui.Painter, hint string, ox, oy float32) {
+	for _, l := range e.leaves {
+		if l.kind != kPhantom && (e.phantom != nil || l.kind != kBlank) {
+			continue
+		}
+		v := l.view
+		if v == nil {
+			continue
+		}
+		lay := e.hintLayout(l, hint)
+		if lay == nil {
+			return
+		}
+		col := e.lk.muted.Alpha(0.6)
+		p.TextLayout(lay, ox+l.x+v.tx, oy+l.y+v.ty, col)
+		return
+	}
+}

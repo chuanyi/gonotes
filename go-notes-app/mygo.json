@@ -1,0 +1,27 @@
+{
+  "name": "GoNotes",
+  "slug": "go-notes-app",
+  "identifier": "com.gonotes.app",
+  "version": "0.9.1",
+  "main": ".",
+  "icon": "assets/icon128.png",
+  "out": "dist",
+  "i18n": {
+    "dir": "locales",
+    "source": "en"
+  },
+  "fileAssociations": [
+    {
+      "ext": [
+        "md",
+        "markdown"
+      ],
+      "name": "Markdown Document",
+      "mimeType": "text/markdown",
+      "role": "Editor"
+    }
+  ],
+  "linux": {
+    "webview": false
+  }
+}

@@ -1,0 +1,816 @@
+package mdedit
+
+import (
+	"sort"
+	"strings"
+	"sync/atomic"
+	"time"
+
+	"github.com/egoist/mygo/transfer"
+	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/ui/markdown/parser"
+
+	"go-notes-app/internal/mdoc"
+)
+
+// Options configure an editor. The app sets them before building the
+// editor and changes them as its settings change.
+type Options struct {
+	// FontSize is the body text's size in DIPs (16 when 0), LineHeight its
+	// line height as a multiple of it (1.75 when 0).
+	FontSize   float32
+	LineHeight float32
+	// Font and MonoFont are the families of text and of code: the
+	// theme's font and the system's monospaced one when empty.
+	Font, MonoFont string
+	// MaxWidth caps the column of text (defaultMaxWidth when 0); PadX is the
+	// least room beside it. A card narrower than the cap writes inside its
+	// padding; a wider one fills itself up to the cap.
+	MaxWidth float32
+	PadX     float32
+	// MaxWidthForViewport can override MaxWidth based on the editor viewport
+	// width in DIPs. A nonpositive result uses MaxWidth.
+	MaxWidthForViewport func(width float32) float32
+	// BaseDir resolves the relative paths of images.
+	BaseDir string
+	// Placeholder shows in an empty document.
+	Placeholder string
+	// TitlePlaceholder makes an empty Markdown document open on a title:
+	// its one empty line shows this, laid out as a level-one heading, and
+	// what is typed in it goes in as one. Placeholder is then the hint of
+	// an empty line of the body under it. Empty, or with Code set, there
+	// is no title.
+	TitlePlaceholder string
+	// Label names the editor to assistive technology.
+	Label string
+	// Invalidate asks the window for a frame, from any goroutine, as an
+	// image loaded in the background does.
+	Invalidate func()
+	// OnChange is called after every change of the source, the user's and
+	// the app's.
+	OnChange func()
+	// TrackedOffsets are document byte positions to follow while editing.
+	// SetSource initializes them again from these options.
+	TrackedOffsets []int
+	// OnLink opens a link the user Cmd-clicked (Ctrl-clicked).
+	OnLink func(url string)
+	// Code makes the document code rather than Markdown, as a .json or a
+	// .go file is: its lines show as they are, highlighted as the language
+	// of that name, or plain when the name is "text".
+	Code string
+	// SaveImage stores an image pasted into the document and returns the
+	// path a Markdown image links it by; nil keeps pasted images out.
+	SaveImage func(data []byte, ext string) (string, error)
+	// OnNotice reports an editor command that could not complete.
+	OnNotice func(text string)
+	// OnDropFiles takes the files dropped on the editor that are not
+	// images, as a document to open.
+	OnDropFiles func(paths []string)
+	// ReadClipboard and WriteClipboard replace the system's clipboard, as
+	// tests do.
+	ReadClipboard  func() transfer.Data
+	WriteClipboard func(transfer.Data)
+}
+
+// Editor is the state of a Markdown editor, kept by the app across frames:
+// the source and its parse, the selection, the history of undo and what
+// the editor laid out. View builds it.
+type Editor struct {
+	opts Options
+
+	inline      bool
+	lineInlines []parser.Inline
+
+	src            string
+	trackedOffsets []int
+	footnoteBack   *footnoteLocation
+	doc            *parser.Document
+	fm             int
+	leaves         []*leaf
+	// arena holds the leaves of the parse before and the one being built:
+	// a leaf the edit did not change keeps its view, so the leaves of the
+	// parse before have to stay whole while the next is built.
+	arena    [2]leafArena
+	arenaCur int
+	// leafSrc is the source the leaves were built from, which an edit has
+	// usually moved on from by the time they are compared with the next.
+	leafSrc string
+	// mask is the source as the parser reads it: as long as src, with
+	// front matter blanked and the characters beside CJK punctuation
+	// swapped where emphasis needs it. Each edit advances it in place, so
+	// the whole document is not copied again for every key.
+	mask []byte
+	// docSrc is the source the parser and mask hold; empty when the parser
+	// must be given the whole source again.
+	docSrc string
+	// pending is the one source edit not yet given to the parser;
+	// pendingMulti says a committed step changed more than one range, which
+	// has to be replayed from the whole source.
+	pending      *pendingEdit
+	pendingMulti bool
+	// rev counts changes of the source; parsed is the rev leaves reflect.
+	rev, parsed uint64
+
+	// The selection: its anchor and its caret, byte offsets of the source.
+	anchor, caret                  int
+	sourceMode, toggleAfterCompose bool
+	sourceSelection, richSelection [2]int
+	hasSourceSelection             bool
+	sourceHeadings                 []Heading
+	// phantom is the empty paragraph the caret is in, if it is in one.
+	phantom  *phantom
+	softRows []softRow
+	// goalX is the x a run of Up and Down keeps the caret at.
+	goalX   float32
+	hasGoal bool
+	// upstream draws the caret at the end of the line before when it sits
+	// where a line wraps.
+	upstream bool
+
+	// An input method's composition, shown at the caret until committed;
+	// composeSel is its selection, in UTF-16 units of it.
+	compose    string
+	composeSel ui.TextInputRange
+	composing  bool
+
+	hist history
+
+	lk       look
+	views    map[viewKey]*leafView
+	frame    uint64
+	assetGen atomic.Uint64
+
+	// The element's size and where the column of text is in it.
+	elemW, viewH float32
+	colX, colW   float32
+	padTop       float32
+	padBottom    float32
+	docH         float32
+	// viewTop and viewBottom bound what the last frame showed, in the
+	// content's coordinates: a large document shapes only the leaves near
+	// them (see layoutDoc). They are the top of the document until a frame
+	// has given them a size.
+	viewTop, viewBottom float32
+	// estW, estSize and estLH are the width and text size the heights of
+	// the leaves that are not shaped were last estimated at. A layout at
+	// another width or size measures them again: their text wraps
+	// differently, and what is below them would sit where the old look put
+	// it.
+	estW, estSize, estLH float32
+
+	scroll            ui.ScrollState
+	restoreViewScroll *float32
+	scrollHandle      ui.Handle
+	handle            ui.Handle
+	focused           bool
+	blinkStart        time.Time
+	// wantReveal scrolls the caret into view at the next frame.
+	wantReveal bool
+	// scrollTo, when set, scrolls an offset to the top of the view at the
+	// next frame; scrollCenter centers it there instead, as the rail does.
+	scrollTo        int
+	hasScrollTo     bool
+	scrollCenter    bool
+	scrollForMode   bool
+	modeScrollInset float32
+
+	// The pointer: a drag selecting by characters, words or blocks, from
+	// the range it started on; the syntax shown is frozen meanwhile, so
+	// that the text does not move under it.
+	dragging  bool
+	dragUnit  int
+	dragFrom  [2]int
+	frozen    bool
+	frozenAt  int
+	pointerX  float32
+	pointerY  float32
+	hoverLink string
+	// diagDrag is a diagram's scroll bar being dragged, if one is; diagPan
+	// is the pointer dragging a rendered diagram itself sideways.
+	diagDrag   *diagDrag
+	diagPan    *diagPan
+	services   ui.Services
+	lastChange time.Time
+
+	// highlights are ranges of the source drawn as found, as a search's
+	// matches; current is the one chosen.
+	highlights []Range
+	current    int
+
+	// elemRect is the element's box in the window, as the last frame drew it.
+	elemRect ui.Rect
+	// cursor is the pointer's shape where it rests.
+	cursor ui.Cursor
+
+	// phantomStays keeps the phantom an edit made through its commit.
+	phantomStays bool
+	u16ix        u16Index
+	laidKey      laid
+	leavesLaid   bool
+	// unitList is the leaves and table cells the caret moves through,
+	// built again when the source changes (see units).
+	unitList []*leaf
+	unitRev  uint64
+
+	// The navigation rail: the headings of the parse, in order, and the
+	// first block of each one's section for the preview; railRev is the rev
+	// they were collected at. railHover is the tick the pointer is on (-1
+	// none) and railActive the one the view is in; railRect is the rail's
+	// box and railYs its ticks' centers as the last frame drew them.
+	// railScales are the ticks' widths, animated toward their distances
+	// from the highlighted tick, and railCardY the preview's center,
+	// animated the same way; railCardOn says whether it shows.
+	railLeaves  []*leaf
+	railNext    []*leaf
+	railRev     uint64
+	railHover   int
+	railActive  int
+	railRect    ui.Rect
+	railYs      []float32
+	railPitch   float32
+	railScales  []float32
+	railAnim    bool
+	railCardY   float32
+	railCardOn  bool
+	railText    string
+	railDesc    string
+	railTextRev uint64
+	railTextIdx int
+}
+
+// Range is a range of the source, in bytes.
+type Range struct{ Start, End int }
+
+// pendingEdit is a change of the source not yet given to the parser: the
+// bytes from to were replaced by text.
+type pendingEdit struct {
+	from, to int
+	text     string
+}
+
+// diagDrag is the dragging of a diagram's scroll bar: the leaf it belongs
+// to, the pointer's x as the drag began, and the scroll offset then.
+type diagDrag struct {
+	leaf  *leaf
+	start float32
+	from  float32
+}
+
+// diagPan is the dragging of a rendered diagram itself: the leaf, the
+// pointer's x as the drag began, and the scroll offset then.
+type diagPan struct {
+	leaf  *leaf
+	start float32
+	from  float32
+}
+
+// phantom is an empty paragraph the caret is in. The view supplies the
+// input position. Text goes at the source offset, with pre and post for
+// any separators or markers that have yet to be written.
+type phantom struct {
+	at        int
+	pre, post string
+	conts     []cont
+	// inputRow is the active insertion position created by Enter. The
+	// source already has the break. breakStart is the beginning of the
+	// inserted break. breakEnd is set when the break extends past the caret.
+	// quoteInput marks an empty quote continuation.
+	inputRow   bool
+	softBreak  bool
+	breakStart int
+	breakEnd   int
+	quoteInput bool
+	// before places it above the leaf starting at at, rather than below
+	// the one ending there.
+	before bool
+	// title makes it the empty title of an empty document: it shows as a
+	// level-one heading, with Options.TitlePlaceholder, and what is typed
+	// in it goes in as one (see titlePrefix).
+	title bool
+}
+
+// titlePrefix is what goes before the text typed in the empty title: the
+// heading's own marker, so the file holds the title as `# 周报`.
+const titlePrefix = "# "
+
+// bareEmpty reports whether a phantom is the one empty line of an empty
+// document: nothing around it to write, so Backspace and Delete keep it
+// rather than leave the document with no line at all.
+func (p *phantom) bareEmpty() bool {
+	return !p.inputRow && p.pre == "" && p.post == "" && len(p.conts) == 0
+}
+
+// wantsTitle reports whether an empty document opens on a title: a
+// Markdown document with a title placeholder set.
+func (e *Editor) wantsTitle() bool {
+	return e.opts.TitlePlaceholder != "" && e.opts.Code == "" && !e.sourceMode
+}
+
+// emptyLine is the phantom of an empty document: its title when it opens
+// on one, else a line of the body.
+func (e *Editor) emptyLine() *phantom {
+	return &phantom{at: len(e.src), title: e.wantsTitle()}
+}
+
+// hint returns the hint the empty line shows, or "" when none shows: the
+// title placeholder on the empty title, the placeholder on the one empty
+// line of the body below a title or of an empty document.
+func (e *Editor) hint() string {
+	p := e.phantom
+	if p == nil && e.compose == "" && len(e.leaves) == 2 && e.leaves[0].kind == kHeading &&
+		e.leaves[1].kind == kBlank && e.caret == e.leaves[1].start {
+		return e.opts.Placeholder
+	}
+	if p == nil || e.compose != "" {
+		return ""
+	}
+	if p.title {
+		return e.opts.TitlePlaceholder
+	}
+	if len(p.conts) > 0 || strings.TrimSpace(e.src[min(p.at, len(e.src)):]) != "" {
+		// Text after it: an empty line in the middle of the document.
+		return ""
+	}
+	if strings.TrimSpace(e.src) == "" {
+		return e.opts.Placeholder
+	}
+	// The first line of the body under a title: only a title above it.
+	if len(e.leaves) == 2 && e.leaves[0].kind == kHeading && e.leaves[1].kind == kPhantom {
+		return e.opts.Placeholder
+	}
+	return ""
+}
+
+// New returns an editor of src.
+func New(src string, opts Options) *Editor {
+	return newEditor(src, opts, false)
+}
+
+func newEditor(src string, opts Options, inline bool) *Editor {
+	e := &Editor{opts: opts, inline: inline, views: map[viewKey]*leafView{}, current: -1, cursor: ui.CursorText,
+		railHover: -1, railActive: -1}
+	// The window's theme comes with the first frame; until then, the light
+	// one, so that a document opened before it lays out.
+	e.setLook(ui.LightTheme())
+	e.SetSource(src)
+	return e
+}
+
+// SetOptions changes the editor's options.
+func (e *Editor) SetOptions(opts Options) {
+	if opts.BaseDir != e.opts.BaseDir {
+		e.assetGen.Add(1)
+	}
+	if opts.Code != e.opts.Code {
+		if opts.Code != "" {
+			e.sourceMode, e.toggleAfterCompose, e.hasSourceSelection = false, false, false
+			e.sourceHeadings = nil
+		}
+		e.rev++
+		e.parsed = 0
+		e.mask, e.docSrc = nil, ""
+		e.pending, e.pendingMulti = nil, false
+	}
+	e.opts = opts
+}
+
+// Options returns the editor's options.
+func (e *Editor) Options() Options { return e.opts }
+
+// Source returns the Markdown being edited.
+func (e *Editor) Source() string { return e.src }
+
+// TrackedOffsets returns a copy of the positions supplied in Options,
+// adjusted for edits and restored with undo and redo.
+func (e *Editor) TrackedOffsets() []int { return append([]int(nil), e.trackedOffsets...) }
+
+// SetSource replaces the document, as opening another file does: the
+// caret goes to its start and the history of undo is cleared.
+func (e *Editor) SetSource(src string) {
+	e.leaves, e.leafSrc = nil, ""
+	e.arena = [2]leafArena{}
+	clear(e.views)
+	e.unitList = nil
+	clear(e.railLeaves)
+	clear(e.railNext)
+	e.railLeaves, e.railNext = nil, nil
+
+	e.src = src
+	e.trackedOffsets = append(e.trackedOffsets[:0], e.opts.TrackedOffsets...)
+	e.doc = parser.New(exts)
+	e.rev++
+	e.mask, e.docSrc = nil, ""
+	e.pending, e.pendingMulti = nil, false
+	e.anchor, e.caret = 0, 0
+	e.phantom = nil
+	e.compose, e.composing = "", false
+	e.hist = history{}
+	e.softRows = nil
+	e.highlights, e.current = nil, -1
+	e.scroll.Y = 0
+	e.restoreViewScroll = nil
+	e.hasScrollTo, e.scrollForMode = false, false
+	e.toggleAfterCompose, e.hasSourceSelection = false, false
+	e.sourceHeadings = nil
+	e.hasGoal = false
+	e.railHover = -1
+	e.railCardOn = false
+	e.sync()
+	if len(e.leaves) == 0 {
+		e.phantom = e.emptyLine()
+		e.sync()
+	}
+	e.caret = e.firstStop()
+	e.anchor = e.caret
+}
+
+// sync parses the source again when it changed, and makes the leaves.
+func (e *Editor) sync() {
+	if e.parsed == e.rev && e.leaves != nil {
+		return
+	}
+	e.leavesLaid = false
+	e.unitRev, e.railRev = 0, 0
+	if e.inline {
+		e.lineInlines = parseInlineLine(e.doc, e.src)
+		e.leaves = []*leaf{{kind: kPara, end: len(e.src)}}
+		e.leafSrc, e.parsed = e.src, e.rev
+		e.pending, e.pendingMulti = nil, false
+		return
+	}
+	if e.opts.Code != "" {
+		e.fm = 0
+		e.arenaCur ^= 1
+		a := &e.arena[e.arenaCur]
+		a.reset()
+		e.leaves = []*leaf{codeDocLeaf(a, e.src, e.opts.Code)}
+		e.leafSrc = e.src
+		e.parsed = e.rev
+		e.mask, e.docSrc = nil, ""
+		e.pending, e.pendingMulti = nil, false
+		return
+	}
+	fm := frontMatterEnd(e.src)
+	if e.docSrc != e.src {
+		// One edit can go straight to the parser; anything else, including
+		// a change that may have added or removed front matter, rebuilds
+		// the masked source and gives it whole.
+		if e.pending == nil || e.pendingMulti || fm != e.fm || !e.applyPending() {
+			e.parseAll(fm)
+		}
+	}
+	e.fm = fm
+	old := e.leaves
+	e.arenaCur ^= 1
+	if e.sourceMode {
+		edit := e.pending
+		if e.pendingMulti {
+			edit = nil
+		}
+		e.leaves = sourceLeaves(e.src, e.leafSrc, old, edit, &e.arena[e.arenaCur])
+		e.sourceHeadings = e.markdownHeadings()
+		e.leafSrc, e.parsed = e.src, e.rev
+		e.pending, e.pendingMulti = nil, false
+		return
+	}
+	e.pending, e.pendingMulti = nil, false
+	e.leaves = buildLeaves(e.src, e.doc, e.fm, &e.arena[e.arenaCur])
+	if p := e.phantom; p != nil {
+		e.leaves = insertPhantom(e.leaves, p, e.src)
+	}
+	e.projectSoftRows()
+	carryViews(e.leafSrc, e.src, old, e.leaves)
+	e.leafSrc = e.src
+	e.parsed = e.rev
+}
+
+// carryViews gives the leaves of the new parse the views of the leaves of
+// the parse before where the two show the same thing. Without it a
+// document laid out after every keystroke would look up the view of every
+// leaf, hashing all of its text to find it.
+func carryViews(oldSrc, src string, old, next []*leaf) {
+	if len(old) != len(next) {
+		return
+	}
+	for i, l := range next {
+		o := old[i]
+		if !sameLeaf(o, l) || !sameText(oldSrc, src, o, l) {
+			continue
+		}
+		l.view, l.vp, l.geom = o.view, o.vp, o.geom
+		// The height is an estimate until the leaf is shaped again: it is
+		// what the leaf took where it was last laid out.
+		l.h = o.h
+		if l.tab == nil {
+			continue
+		}
+		for r, row := range l.tab.rows {
+			for c, cell := range row {
+				oc := o.tab.rows[r][c]
+				cell.view, cell.vp = oc.view, oc.vp
+			}
+		}
+	}
+}
+
+// applyPending gives the parser the one edit since the last parse, and
+// advances the mask with it. It reports whether the edit was applied
+// incrementally; false means the whole source has to be read again.
+func (e *Editor) applyPending() bool {
+	p := e.pending
+	next, from, to, repl, ok := editMask(e.mask, e.src, p.from, p.to, e.fm)
+	if !ok {
+		return false
+	}
+	e.mask = next
+	e.doc.Edit(from, to, repl)
+	e.docSrc = e.src
+	return true
+}
+
+// parseAll gives the parser the whole source and rebuilds the mask with
+// it. This is the path of opening a document, undo, and edits that cannot
+// be described as one range.
+func (e *Editor) parseAll(fm int) {
+	masked := parserText(maskFrontMatter(e.src, fm))
+	e.fm = fm
+	e.mask = []byte(masked)
+	e.doc.Set(masked)
+	e.docSrc = e.src
+}
+
+// parserText returns whole lines of the source as the parser reads them.
+func parserText(lines string) string { return mdoc.CJKFriendly(bracketMath(lines)) }
+
+// insertPhantom puts the phantom's leaf among the leaves, by its offset.
+func insertPhantom(leaves []*leaf, p *phantom, src string) []*leaf {
+	pl := &leaf{kind: kPhantom, id: -1, start: p.at, end: p.at, lineStart: p.at, conts: p.conts}
+	if p.inputRow {
+		// An active row takes the place of its persisted source slot.
+		line := lineStartAt(src, p.at)
+		for i, l := range leaves {
+			if l.kind != kBlank {
+				continue
+			}
+			if l.start == p.at || l.terminal && p.at >= l.lineStart && p.at <= l.blankTo ||
+				!p.softBreak && (l.lineStart == line || l.lineStart < line && p.at < l.blankTo) {
+				leaves[i] = pl
+				return leaves
+			}
+		}
+	}
+	if p.title {
+		// The empty title is laid out as the heading it becomes.
+		pl.level = 1
+	}
+	i := sort.Search(len(leaves), func(i int) bool {
+		l := leaves[i]
+		if p.before {
+			return l.lineStart >= p.at
+		}
+		return l.lineStart > p.at || (l.lineStart >= p.at && l.end > p.at)
+	})
+	if !p.before {
+		// After every leaf ending at or before it.
+		for i < len(leaves) && leaves[i].end <= p.at && leaves[i].lineStart <= p.at && leaves[i].kind != kPhantom {
+			i++
+		}
+	}
+	out := make([]*leaf, 0, len(leaves)+1)
+	out = append(out, leaves[:i]...)
+	out = append(out, pl)
+	return append(out, leaves[i:]...)
+}
+
+// leafLo returns the first offset the caret can take in a leaf: a fenced
+// code block's info string comes before its lines.
+func leafLo(l *leaf) int {
+	if l.kind == kCode && l.fenced {
+		return l.infoStart
+	}
+	return l.start
+}
+
+// leafIndex returns the index of the leaf the caret at off is in: the
+// phantom when it is in it, else the leaf whose content holds off, else
+// -1.
+func (e *Editor) leafIndex(off int) int {
+	if e.sourceMode {
+		return sourceLeafIndex(e.leaves, off)
+	}
+	if e.phantom != nil {
+		for i, l := range e.leaves {
+			if l.kind == kPhantom && off == l.start {
+				return i
+			}
+		}
+	}
+	for i, l := range e.leaves {
+		if l.kind == kPhantom {
+			continue
+		}
+		if off >= leafLo(l) && off <= l.end {
+			if l.kind == kCode && l.fenced && off > l.infoEnd && off < l.start {
+				continue
+			}
+			return i
+		}
+	}
+	return -1
+}
+
+// leafAt returns the leaf the caret at off is in, or nil.
+func (e *Editor) leafAt(off int) *leaf {
+	if i := e.leafIndex(off); i >= 0 {
+		return e.leaves[i]
+	}
+	return nil
+}
+
+// cellAt returns the cell of a table holding off, with its row and column.
+func cellAt(l *leaf, off int) (*leaf, int, int) {
+	if l.tab == nil {
+		return nil, -1, -1
+	}
+	for r, row := range l.tab.rows {
+		for c, cell := range row {
+			if off >= cell.start && off <= cell.end {
+				return cell, r, c
+			}
+		}
+	}
+	return nil, -1, -1
+}
+
+// selection returns the selection's start and end.
+func (e *Editor) selection() (int, int) {
+	if e.anchor < e.caret {
+		return e.anchor, e.caret
+	}
+	return e.caret, e.anchor
+}
+
+// SelectionRange returns the selected range of the source.
+func (e *Editor) SelectionRange() Range {
+	a, z := e.selection()
+	return Range{a, z}
+}
+
+// SelectedText returns the source the selection holds.
+func (e *Editor) SelectedText() string {
+	a, z := e.selection()
+	return e.src[a:z]
+}
+
+// revealCaret returns the offset whose syntax shows: the caret's, or where
+// it was when a drag began. -1 while the editor does not have the focus.
+func (e *Editor) revealCaret() int {
+	if !e.focused {
+		return -1
+	}
+	if e.frozen {
+		return e.frozenAt
+	}
+	return e.caret
+}
+
+// firstStop returns the first offset the caret can take.
+func (e *Editor) firstStop() int {
+	for _, l := range e.leaves {
+		if s, ok := e.edgeStop(l, false); ok {
+			return s
+		}
+	}
+	return 0
+}
+
+// lastStop returns the last offset the caret can take.
+func (e *Editor) lastStop() int {
+	for i := len(e.leaves) - 1; i >= 0; i-- {
+		if s, ok := e.edgeStop(e.leaves[i], true); ok {
+			return s
+		}
+	}
+	return len(e.src)
+}
+
+// setCaret moves the caret to off, keeping the anchor when extend is set,
+// and leaves the phantom unless the caret stays in it.
+func (e *Editor) setCaret(off int, extend bool) {
+	off = max(0, min(off, len(e.src)))
+	if e.phantom != nil && !(off == e.phantom.at && e.leafIsPhantom(off)) {
+		e.dropPhantom()
+	}
+	e.caret = off
+	if !extend {
+		e.anchor = off
+	}
+	e.wantReveal = true
+	e.compose = ""
+	e.blinkStart = time.Now()
+}
+
+// leafIsPhantom reports whether the caret at off stays in the phantom.
+func (e *Editor) leafIsPhantom(off int) bool {
+	i := e.leafIndex(off)
+	return i >= 0 && e.leaves[i].kind == kPhantom
+}
+
+// dropPhantom takes the phantom away, as the caret leaves it.
+func (e *Editor) dropPhantom() {
+	if e.phantom == nil {
+		return
+	}
+	e.phantom = nil
+	e.rev++
+	e.parsed = 0
+	e.sync()
+}
+
+// setPhantom puts the caret in a phantom paragraph.
+func (e *Editor) setPhantom(p *phantom) {
+	e.phantom = p
+	e.rev++
+	e.parsed = 0
+	e.sync()
+	e.caret, e.anchor = p.at, p.at
+	e.wantReveal = true
+	e.compose = ""
+	e.blinkStart = time.Now()
+}
+
+// Select selects a range of the source, as a search's match, and scrolls
+// to it.
+func (e *Editor) Select(start, end int) {
+	e.dropPhantom()
+	start = max(0, min(start, len(e.src)))
+	end = max(start, min(end, len(e.src)))
+	e.anchor, e.caret = start, end
+	e.wantReveal = true
+	e.hasGoal = false
+	e.invalidate()
+}
+
+// ScrollToOffset scrolls the source offset off to the top of the view and
+// puts the caret there, as an outline's heading is gone to.
+func (e *Editor) ScrollToOffset(off int) {
+	e.dropPhantom()
+	off = e.normalize(max(0, min(off, len(e.src))), 1)
+	e.anchor, e.caret = off, off
+	e.scrollTo, e.hasScrollTo, e.scrollCenter, e.scrollForMode = off, true, false, false
+	e.invalidate()
+}
+
+// scrollToOffsetCentered scrolls off to the middle of the view, as the
+// rail's ticks do.
+func (e *Editor) scrollToOffsetCentered(off int) {
+	e.dropPhantom()
+	off = e.normalize(max(0, min(off, len(e.src))), 1)
+	e.anchor, e.caret = off, off
+	e.scrollTo, e.hasScrollTo, e.scrollCenter, e.scrollForMode = off, true, true, false
+	e.invalidate()
+}
+
+// SetHighlights draws ranges of the source as found, current the one
+// chosen (or -1). Ranges are supplied in source order and do not overlap.
+func (e *Editor) SetHighlights(rs []Range, current int) {
+	e.highlights, e.current = rs, current
+	e.invalidate()
+}
+
+// Focus gives the editor the keyboard focus.
+func (e *Editor) Focus() { e.handle.Focus() }
+
+// Focused reports whether the editor has the keyboard focus.
+func (e *Editor) Focused() bool { return e.focused }
+
+func (e *Editor) invalidate() {
+	if e.opts.Invalidate != nil {
+		e.opts.Invalidate()
+	}
+}
+
+// Headings returns the document's headings, in order: their level, text
+// and offset.
+func (e *Editor) Headings() []Heading {
+	e.sync()
+	if e.sourceMode {
+		return e.sourceHeadings
+	}
+	var out []Heading
+	for _, l := range e.leaves {
+		if l.kind != kHeading || l.pending {
+			continue
+		}
+		text := strings.TrimSpace(e.plainText(e.doc.Inlines(l.id)))
+		out = append(out, Heading{Level: l.level, Text: text, Offset: l.start})
+	}
+	return out
+}
+
+// Heading is a heading of the document.
+type Heading struct {
+	Level  int
+	Text   string
+	Offset int
+}

@@ -1,0 +1,55 @@
+name: Check GoNotes
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      GOWORK: 'off'
+      CGO_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go-notes-app/go.mod
+          cache-dependency-path: go-notes-app/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: go-notes-web-clipper/package-lock.json
+      - name: Check local documentation links
+        run: python -X utf8 .github/check-docs.py
+      - name: Check desktop dependencies, tests and build
+        working-directory: go-notes-app
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ((go mod edit -json | ConvertFrom-Json).Replace) { throw 'Remove module replacements' }
+          go mod download
+          go mod verify
+          if (gofmt -l .) { throw 'Run gofmt' }
+          if (go list -deps . | Where-Object { $_ -in 'net/http/pprof','net/http/trace' }) { throw 'Diagnostic import in desktop build' }
+          go vet ./...
+          go test -timeout 180s ./...
+          ./scripts/build.ps1
+          git diff --exit-code -- go.mod go.sum locales mygo.json
+      - name: Check browser extension
+        working-directory: go-notes-web-clipper
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ((Get-Content manifest.json -Raw | ConvertFrom-Json).version -cne (Get-Content package.json -Raw | ConvertFrom-Json).version) { throw 'Extension version mismatch' }
+          npm ci
+          npm run typecheck
+          npm test

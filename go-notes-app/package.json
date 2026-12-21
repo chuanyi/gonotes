@@ -1,0 +1,13 @@
+{
+  "name": "go-notes-app",
+  "version": "0.9.1",
+  "private": true,
+  "license": "MIT",
+  "description": "GoNotes — a local-first Markdown notebook built with MyGo",
+  "scripts": {
+    "dev": "go tool mygo dev",
+    "build": "go tool mygo build",
+    "test": "go test ./...",
+    "fmt": "gofmt -w ."
+  }
+}

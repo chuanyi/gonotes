@@ -1,0 +1,23 @@
+# Build output and local tooling
+**/build/
+**/dist/
+**/node_modules/
+**/.npm-cache/
+**/test-results/
+*.exe
+*.test
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local secrets and personal test data
+.env
+.env.*
+!.env.example
+/local-data/
+/test-vaults/
+
+# MyGo updater signing keys
+mygo-update.key
