@@ -1,16 +1,20 @@
 # 参与 GoNotes
 
-先读[架构](docs/development/architecture.md)和[仓库约定](AGENTS.md)。在独立分支中围绕一个问题修改，使用合成笔记复现。涉及文件格式时，请提供旧文件打开、编辑、保存和重新打开的测试。
+先读[架构](docs/development/architecture.md)和[仓库约定](AGENTS.md)。提交 PR 时，从最新 main 创建独立分支，围绕一个问题修改，使用合成笔记复现。维护者的分支与同步流程见[日常维护](docs/development/README.md#日常维护)。涉及文件格式时，请提供旧文件打开、编辑、保存和重新打开的测试。
 
 ## 在仓库根目录使用 PowerShell 验证
 
 ```powershell
 $env:GOWORK = 'off'
 $env:CGO_ENABLED = '0'
+python -X utf8 .github/check-docs.py
 Push-Location go-notes-app
+go mod download
 go mod verify
 go test ./...
 go vet ./...
+# Windows x64
+pwsh -NoProfile -File ./scripts/build.ps1
 Pop-Location
 
 Push-Location go-notes-web-clipper
