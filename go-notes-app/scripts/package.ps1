@@ -4,6 +4,7 @@ param(
     [string]$Repository,
     [string]$PublicKey,
     [string]$Tag,
+    [switch]$StableNames,
     [string]$Output
 )
 $ErrorActionPreference = 'Stop'
@@ -48,6 +49,9 @@ $signed = [bool]($Repository -or $PublicKey -or $Tag)
 if ($signed -and (!$env:MYGO_UPDATER_PRIVATE_KEY -or !$PublicKey -or !$Tag -or $Repository -notmatch '^[\w.-]+/[\w.-]+$')) {
     throw 'Signed builds require repository, tag, public key and MYGO_UPDATER_PRIVATE_KEY'
 }
+if ($StableNames -and $signed) { throw 'Stable names are for unsigned releases only' }
+$installerName = if ($StableNames) { 'GoNotes-Setup-x64.exe' } else { "$($config.slug)-setup-$v-amd64.exe" }
+$portableName = if ($StableNames) { 'GoNotes-Portable-x64.zip' } else { "GoNotes-$v-windows-amd64-portable.zip" }
 if (!$Output) { $Output = Join-Path $root "build/packages/$v" }
 $Output = [IO.Path]::GetFullPath($Output, $PWD.Path)
 if (Test-Path $Output) { throw "Choose a new output directory: $Output" }
@@ -94,9 +98,9 @@ try {
     go tool mygo build -platform windows/amd64 -o "$work/out"
     if ($LASTEXITCODE) { throw 'MyGo build failed' }
     $win = "$work/out/windows-amd64"
-    Copy-Item "$win/$($config.slug)-setup-$v-amd64.exe" $assets
+    Copy-Item "$win/$($config.slug)-setup-$v-amd64.exe" "$assets/$installerName"
     Copy-Item "$win/GoNotes.exe","$win/LICENSE","$win/NOTICE.md","$win/THIRD_PARTY_NOTICES.md","$win/DEPENDENCY_LICENSES.txt" $portable
-    [IO.Compression.ZipFile]::CreateFromDirectory($portable,"$assets/GoNotes-$v-windows-amd64-portable.zip")
+    [IO.Compression.ZipFile]::CreateFromDirectory($portable,"$assets/$portableName")
     if ($signed) {
         $archive = "$($config.slug)-$v-windows-amd64.tar.gz"
         $manifest = "$win/update-windows-amd64.json"

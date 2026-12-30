@@ -1,6 +1,6 @@
-# Windows 打包与 GitHub 更新
+# Windows 打包与 GitHub 发布
 
-当前目标为 Windows x64。普通构建、可分发包、带签名更新的发布包分别使用不同入口。仓库内不保存更新私钥。
+当前目标为 Windows x64。GitHub 发布 Windows x64 未签名安装程序和便携包，手动升级。工作流不需要更新密钥，不生成自动更新清单。
 
 ## 本地构建
 
@@ -32,22 +32,18 @@ Pop-Location
 python go-notes-app/scripts/check-packages.py go-notes-app/build/packages/0.9.1 0.9.1
 ```
 
-## 发布前配置
+## 从标签到发布
 
-1. 在 [mygo.json](../../go-notes-app/mygo.json) 中设置桌面版本，保持 package.json 同步，在[桌面变更记录](../../go-notes-app/CHANGELOG.md)增加同版本二级标题。保留原作历史版本。标签必须为 v 加桌面版本。
-2. 在受信任的离线环境运行 `go tool mygo keygen -o <仓库外新目录>`。安全备份 mygo-update.key 和 mygo-update.pub。正式版本持续使用同一密钥对。已有用户依赖旧公钥时，直接换钥会令旧客户端无法接受更新。
-3. 在 GitHub 创建 release 环境，限制可部署的版本标签、保护标签创建权限并配置审批。把私钥内容放入该环境的 Secret `MYGO_UPDATER_PRIVATE_KEY`，公钥内容放入环境变量 `MYGO_UPDATER_PUBLIC_KEY`。在可信提交上核对工作流、依赖和打包脚本后批准。普通 CI 不使用这些密钥。
-4. 更新签名和 Windows Authenticode 各有用途。当前脚本没有使用 Windows 代码签名证书。安装时可能显示未知发布者警告。发布前需确定签名策略。
+1. 在 [mygo.json](../../go-notes-app/mygo.json)、桌面 package.json 和变更记录中对齐版本。确认 main 的 [CI](../../.github/workflows/ci.yml) 通过，复核许可、个人信息和发布范围。
+2. 在目标提交创建与桌面版本完全匹配的标签（如 `v0.9.1`），只推送该标签。[发布流程](../../.github/workflows/release.yml) 会重跑 CI，构建扩展和桌面包，再比对安装器与便携版中的程序和许可文件。只有最后的草稿作业获得仓库内容写权限。
+3. 核对 GitHub Releases 草稿中的说明、附件和 SHA256SUMS.txt。使用隔离配置启动解压后的程序，检查安装、升级与卸载。确认后发布草稿，预发布版本不可设为 latest。
+4. 验证两份 README 的下载链接和公开下载文件的哈希。Windows 可能提示未知发布者。升级前退出托盘中的 GoNotes，安装新版或另行解压便携包，保留笔记和附件。
 
-## 从标签到草稿
+GitHub 使用固定附件名 `GoNotes-Setup-x64.exe` 和 `GoNotes-Portable-x64.zip`，扩展包仍保留版本号。用下列命令在本地复核同一打包模式，版本参数应与目标标签一致。
 
-[CI](../../.github/workflows/ci.yml) 检查分支推送和 PR。[发布流程](../../.github/workflows/release.yml) 对 v 开头的标签重新执行 CI，成功后用临时配置注入当前 GitHub 仓库和公钥。默认关闭增量更新，使用完整归档。打包脚本检查版本、URL、文件大小及 Ed25519 签名。只有创建草稿的独立作业获得 contents 写权限。
+~~~powershell
+./go-notes-app/scripts/package.ps1 -StableNames -Output ./build/assets
+python go-notes-app/scripts/check-packages.py ./build/assets 0.9.1 --stable-names
+~~~
 
-发布草稿另含 MyGo 原始文件名的 `go-notes-app-版本-windows-amd64.tar.gz` 和 `update-windows-amd64.json`，请勿改名。手工核对附件和说明后再发布。含预发布后缀的标签标记为预发布，不能设为 latest。稳定客户端读取正式 latest 的平台清单，单独发布扩展时也要避免覆盖桌面 latest。
-
-## 升级验收
-
-- 本地默认包没有更新源。MyGo v0.11.1 的自动检查默认间隔为 24 小时，支持手动检查。正式运行时需验证首次调度、禁用开关、下载确认及未保存文档保护。
-- 用隔离 Windows 用户和专用演练仓库验证旧安装版升级。草稿对普通客户端不可见，预发布也不应替换正式 latest。测试稳定通道时仅在演练仓库发布两次模拟正式版本。
-- 核对安装目录、托盘退出、默认应用入口、剪藏协议实际指向和升级后启动。用模拟笔记检查离线、错误签名及取消更新时旧程序仍可用，卸载后保留笔记、附件和配置。检查协议项不会误删指向其他版本的注册。
-- 发布前审查依赖许可、个人信息、版本和下载资产，记录未覆盖项。请勿将测试密钥生成的更新包用于正式发布。
+脚本保留独立的签名更新包验证能力。GitHub 的无签名发布不使用该模式，也不改变客户端的更新验签逻辑。

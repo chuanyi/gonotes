@@ -24,9 +24,11 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def verify(folder, version, signed):
+def verify(folder, version, signed, stable_names=False):
     portable = f"GoNotes-{version}-windows-amd64-portable.zip"
     installer = f"go-notes-app-setup-{version}-amd64.exe"
+    if stable_names:
+        installer, portable = "GoNotes-Setup-x64.exe", "GoNotes-Portable-x64.zip"
     archive = f"go-notes-app-{version}-windows-amd64.tar.gz"
     manifest = "update-windows-amd64.json"
     extensions = list(folder.glob("go-notes-web-clipper-*.zip"))
@@ -74,6 +76,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("version")
-    parser.add_argument("--signed", action="store_true", help="expect MyGo update assets")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--stable-names", action="store_true", help="check unsigned GitHub downloads")
+    mode.add_argument("--signed", action="store_true", help="expect MyGo update assets")
     args = parser.parse_args()
-    verify(args.folder.resolve(), args.version, args.signed)
+    verify(args.folder.resolve(), args.version, args.signed, args.stable_names)

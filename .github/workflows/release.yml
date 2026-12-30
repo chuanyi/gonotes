@@ -12,7 +12,6 @@ jobs:
     needs: checks
     runs-on: windows-latest
     timeout-minutes: 30
-    environment: release
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,16 +29,19 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           npm ci
           npm run build
-      - name: Build and verify update
+      - name: Build unsigned Windows packages
         shell: pwsh
-        env:
-          MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
-          UPDATE_PUBLIC_KEY: ${{ vars.MYGO_UPDATER_PUBLIC_KEY }}
         run: |
-          ./go-notes-app/scripts/package.ps1 -Repository $env:GITHUB_REPOSITORY -Tag $env:GITHUB_REF_NAME -PublicKey $env:UPDATE_PUBLIC_KEY -Output ./build/assets
-      - name: Compare installer, portable and update payloads
+          $version = (Get-Content go-notes-app/mygo.json -Raw | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_NAME -cne "v$version") { throw "Expected tag v$version" }
+          if (!(Get-Command makensis -ErrorAction SilentlyContinue) -and !(Test-Path "${env:ProgramFiles(x86)}/NSIS/makensis.exe")) {
+            choco install nsis -y --no-progress
+            if ($LASTEXITCODE) { throw 'NSIS installation failed' }
+          }
+          ./go-notes-app/scripts/package.ps1 -StableNames -Output ./build/assets
+      - name: Verify package contents and checksums
         shell: pwsh
-        run: python go-notes-app/scripts/check-packages.py ./build/assets ($env:GITHUB_REF_NAME.Substring(1)) --signed
+        run: python go-notes-app/scripts/check-packages.py ./build/assets ($env:GITHUB_REF_NAME.Substring(1)) --stable-names
       - uses: actions/upload-artifact@v4
         with:
           name: release-assets
@@ -63,8 +65,17 @@ jobs:
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           $tag = $env:GITHUB_REF_NAME
-          $notes = (Get-Content assets/update-windows-amd64.json -Raw | ConvertFrom-Json).notes
-          $notes | Set-Content notes.md -Encoding utf8NoBOM
+          @"
+          ## Windows x64
+          - GoNotes-Setup-x64.exe — 安装版 / Installer
+          - GoNotes-Portable-x64.zip — 便携版，解压后运行 GoNotes.exe / Extract and run GoNotes.exe
+          - go-notes-web-clipper-*.zip — 可选 Chrome 剪藏扩展 / Optional Chrome clipper
+
+          本版未签名，Windows 可能提示未知发布者。请手动更新。校验值见 SHA256SUMS.txt。
+          Unsigned Windows binaries. Windows may report an unknown publisher. Update manually. See SHA256SUMS.txt for file hashes.
+
+          [更新记录 / Changelog](https://github.com/$env:GITHUB_REPOSITORY/blob/$tag/CHANGELOG.md)
+          "@ | Set-Content notes.md -Encoding utf8NoBOM
           $files = (Get-ChildItem assets -File).FullName
           $flags = @('--draft','--verify-tag')
           if ($tag.Contains('-')) { $flags += '--prerelease' }
