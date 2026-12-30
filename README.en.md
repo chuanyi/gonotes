@@ -1,56 +1,60 @@
 # GoNotes
 
-**One native Markdown editor for everything from a passing thought to a finished presentation.**
+**A WYSIWYG Markdown editor for your local folders.**
 
 **[Windows x64 installer (.exe)](https://github.com/chuanyi/gonotes/releases/latest/download/GoNotes-Setup-x64.exe) · [Portable edition (.zip)](https://github.com/chuanyi/gonotes/releases/latest/download/GoNotes-Portable-x64.zip) · [Releases and Chrome clipper](https://github.com/chuanyi/gonotes/releases/latest)**
 
-[简体中文](README.md) · [Build from source](#run-on-windows) · [Sample workspace](docs/examples/City%20Sound%20Atlas) · [User guide](docs/user/README.md) · [Chrome clipper](go-notes-web-clipper/README.md) · [Changelog](CHANGELOG.md)
+[简体中文](README.md) · [Build from source](#run-on-windows) · [User guide](docs/user/README.md) · [Chrome clipper](go-notes-web-clipper/README.md) · [Changelog](CHANGELOG.md)
 
-Open a folder and you have a knowledge base. Write articles, collect snippets, move cards across a Kanban board, map out ideas, sketch on a whiteboard and present your work. **Each view edits a Markdown file on disk.** Keep images alongside your notes and edit source code in the same window.
+GoNotes is a native desktop Markdown editor. Open a folder of notes and write directly on the formatted page, much as you would in Typora. Headings, quotes, tables and code take shape as you type. An outline on the left and heading previews on the right help you move through long documents. Your notes stay on disk as ordinary `.md` files.
 
-![The native GoNotes editor with a folder tree, an illustrated field note, a quotation and a checklist](docs/images/en/notes.png)
+![A photography note with a three-level outline, quotation, highlighted text, inline code, exposure table, Python block and checklist](docs/images/en/editor.png)
 
-If you like writing in Typora or organizing a folder of notes in Obsidian, start with the Markdown directory you already use. Format text right on the page. Press **Ctrl+/** to see the source and again to go back. Both modes share an undo history.
+## Edit Markdown on the page
 
-## A project you can open and edit
+A photography guide can mix field observations, a table of camera settings and a small function to calculate exposure. Edit each part where it appears, without switching between an input pane and a preview.
 
-The [City Sound Atlas](docs/examples/City%20Sound%20Atlas) workspace comes with the source. Copy the whole folder, open the copy in GoNotes and follow a sound from the riverbank to a small exhibition.
+- **Structure a draft.** Organize sections with six heading levels and set quotations apart with blockquotes. Press Enter to continue a numbered or bulleted list, then Enter on an empty item to leave it. Tick tasks off directly on the page.
+- **Emphasize details.** Apply bold, italics, underline, strikethrough or highlights (`==important==`). Wrap a value like `ISO 100` in backticks for inline code. Add links and images alongside the text.
+- **Work inside tables.** Click a cell to change a value. Insert rows above or below it, move rows, add or delete columns and set column alignment. The result is still a Markdown table.
+- **Explain a calculation.** Choose a language for a fenced code block and edit multiple lines with syntax highlighting. Insert a display equation between paragraphs to show the underlying math.
 
-### Capture a thought or clip a passage
+**Press Ctrl+/ to inspect the source.** Check a table separator, link destination or code fence in syntax-highlighted Markdown, then press the shortcut again to return. The two modes share the same text and undo history. GoNotes keeps your selection, caret and reading position as you switch. Switching alone leaves the file untouched.
 
-Use the Windows global shortcut to jot down a line or paste a photo. One `.sticky.md` file holds a chronological collection. Select **#River** to see notes filed under **#River/Rain** and **#River/Bridge** together.
+[Editing behavior](docs/specifications/markdown-editor-interaction-rules.md) · [Source mode](go-notes-app/README.md#源码编辑模式)
 
-The optional [Chrome clipper](go-notes-web-clipper/README.md) lets you preview and edit a full article before saving it as a new note. For a single quote, select the passage and right-click to send it and its source to your default sticky collection.
+## Find a file, a section or a phrase
 
-![Observations organized by time, with a nested tag tree for audio, editing, interviews and the river](docs/images/en/sticky.png)
+Press **Ctrl+Shift+O** to open an existing folder. Create subfolders, add notes and rename files from the file tree. GoNotes refreshes folders you have browsed when files change outside the app. You can resume with the previous workspace and document when you reopen GoNotes.
 
-### Turn an outline into a mind map
+| Task | How to do it |
+| --- | --- |
+| Open a file by name | Press **Ctrl+O**, type a few characters from its name or relative path, choose a match with the arrow keys and press Enter. |
+| See the structure | Open **Outline** in the sidebar. Browse headings by level and click one to jump to its section. |
+| Peek ahead without losing your place | Hover over a tick on the right edge of a long document to preview the heading and its opening lines. Click to jump there. |
+| Find or change text | **Ctrl+F** searches the current document. **Ctrl+H** opens find and replace. Match case, whole words or regular expressions, then replace one match or all of them. |
+| Look up a command | Press **Ctrl+P** and type the name of an action, such as switching themes or creating a folder. |
 
-Open `Sound map.mind.md`. Press **Tab** for a child topic or **Enter** for a sibling. Drag a branch to move it to a different parent. If you sketch ideas in XMind, try the two-sided layout here. Switch to source and the whole map is a heading and a nested list.
+![Dark mode with the sidebar closed and a preview of the Bracketing section next to the heading rail](docs/images/en/navigation.png)
 
-![A two-sided mind map connecting places, people, recording techniques and exhibit ideas](docs/images/en/mind.png)
+## More ways to use a folder of notes
 
-### Keep a checklist or run a project board
+Start with an ordinary `.md` file. When you need a collection, a visual outline or a project board, press **Ctrl+P** to create a dedicated document. GoNotes picks the view from the filename suffix. **Ctrl+/** takes you to the underlying Markdown.
 
-Tick off small tasks in an ordinary note. When interviews, edits and listening sessions need their own workflow, open `Production.kanban.md`. Double-click a card to edit it in place. Drag the first ferry edit from **In progress** to **Review**, then press **Ctrl+/** to see the list item under its new heading.
+| Sticky notes · `.sticky.md` | Mind maps · `.mind.md` |
+| --- | --- |
+| Double-click to edit a formatted note. Browse by time or filter by keyword and nested tags. On Windows, **Ctrl+Alt+N** opens quick capture by default. | A heading becomes the central topic and nested lists become branches. Press **Tab** for a child, **Enter** for a sibling, or drag a branch to a new parent. |
+| ![Notes with nested tags](docs/images/en/sticky.png) | ![Two-sided mind map](docs/images/en/mind.png) |
+| **Kanban · `.kanban.md`** | **Whiteboards · `.whiteboard.md`** |
+| Double-click to edit a card. Drag cards or whole columns to reorder them. In Markdown, columns are level-two headings and cards are list items. | Sketch, paste images, place sticky notes and connect objects with arrows. Images stay in the adjacent `assets/` directory. |
+| ![Project board with four columns](docs/images/en/board.png) | ![Whiteboard with a route and sticky notes](docs/images/en/canvas.png) |
+| **Slides · `.slides.md`** | **Source files · e.g. `.py`** |
+| Double-click a paragraph to edit it on the slide. Reorder thumbnails, adjust layouts, add speaker notes and present a Marp Markdown deck full screen. | Open a script alongside your notes, read it with syntax highlighting and edit it in place. It stays in its original file format. |
+| ![Slide editor and presentation controls](docs/images/en/slides.png) | ![Editing Python source](docs/images/en/code.png) |
 
-![Four columns in the production board, from Backlog to Done](docs/images/en/board.png)
+**Web clipping.** The optional [Chrome extension](go-notes-web-clipper/README.md) lets you preview and edit a full article before saving it as a note. To capture a passage instead, right-click a selection and send it with the source link to your default sticky collection.
 
-### Plan the exhibit and present it
-
-**Whiteboard** · Sketch, add images and place sticky notes on a `.whiteboard.md` canvas. Connect the pier, market and old town with arrows to plan a route through the exhibit.
-
-![A whiteboard showing three stops and an activity for visitors at each one](docs/images/en/canvas.png)
-
-**Slides** · Open `Dawn.slides.md` and double-click a paragraph in the preview to edit that slide. Drag thumbnails to reorder the deck, adjust the layout, add speaker notes and press Play to present full screen. The whole deck stays in one Marp Markdown file.
-
-![The slide editor in dark mode showing the illustrated cover of City Sound Atlas](docs/images/en/slides.png)
-
-### Keep the script with the research
-
-Navigate a large folder with the file tree, quick open and document outline. Find and replace text within a document. Open `soundwalk.py` to read the syntax-highlighted Python source and adjust the duration of each recording. The script stays a regular `.py` file.
-
-![Python syntax highlighting in the native editor, showing a script that builds a sound walk timeline](docs/images/en/code.png)
+**Try the examples.** The gallery uses the [City Sound Atlas](docs/examples/City%20Sound%20Atlas) workspace. Copy the folder, open `First ferry.md` to see an [illustrated note](docs/images/en/notes.png), then explore the map, board and slides alongside it.
 
 ## Native desktop performance
 
@@ -75,7 +79,7 @@ go mod verify
 .\build\go-notes-app.exe
 ~~~
 
-Open a folder and press **Ctrl+P** to create a board, mind map, slide deck, whiteboard or sticky collection. Move attachments with your notes. Loading remote images can contact their hosts. The clipper transfers content through the system clipboard.
+Move attachments with your notes. Loading remote images can contact their hosts. The clipper transfers content through the system clipboard.
 
 Most project guides are in Chinese. [Desktop app and formats](go-notes-app/README.md) · [Documentation](docs/README.md) · [Roadmap](docs/roadmap.md) · [Architecture](docs/development/architecture.md) · [Contributing](CONTRIBUTING.md) · [Development conventions](AGENTS.md) · [Releases](docs/development/release.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md)
 
