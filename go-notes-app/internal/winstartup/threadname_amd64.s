@@ -12,7 +12,8 @@ TEXT ·threadNameHandler(SB), NOSPLIT|NOFRAME, $0-0
 	JE done
 	CMPL (DX), $0x406d1388
 	JNE done
-	CMPL 4(DX), $0
+	// Only EXCEPTION_NONCONTINUABLE forbids resuming this notification.
+	TESTL $1, 4(DX)
 	JNE done
 	MOVQ $-1, AX
 done:

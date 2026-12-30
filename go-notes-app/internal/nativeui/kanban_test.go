@@ -2,6 +2,7 @@ package nativeui
 
 import (
 	"errors"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -543,12 +544,14 @@ func TestKanbanCardEditKeepsWrappingDuringTransition(t *testing.T) {
 		if len(frames) == 0 {
 			t.Fatalf("no editor layout recorded for %q", card)
 		}
+		// Preview heights are rounded, but text baselines retain fractional DIPs.
+		const rounding = 0.5
 		for _, span := range frames {
-			if span > wantSpan {
+			if span > wantSpan+rounding {
 				t.Fatalf("card %q temporarily wrapped beyond %.1f DIPs; per-frame spans %v", card, wantSpan, frames)
 			}
 		}
-		if frames[len(frames)-1] != wantSpan {
+		if math.Abs(float64(frames[len(frames)-1]-wantSpan)) > rounding {
 			t.Fatalf("unexpected settled height for %q; per-frame spans %v, want %.1f", card, frames, wantSpan)
 		}
 		if got := find("列底卡片"); got != bottom {

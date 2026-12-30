@@ -40,6 +40,15 @@ func TestThreadNameNotification(t *testing.T) {
 	syscall.NewLazyDLL("kernel32.dll").NewProc("RaiseException").Call(threadNameException, 0, 3, uintptr(unsafe.Pointer(&info[0])))
 }
 
+func TestContinuableThreadNameFlags(t *testing.T) {
+	for _, flags := range []uint32{0, 0x80} {
+		r := threadNameExceptionRecord{Code: threadNameException, Flags: flags}
+		if got := callThreadNameHandler(&r); got != ^uintptr(0) {
+			t.Fatalf("continuable notification flags %#x: got %#x", flags, got)
+		}
+	}
+}
+
 func TestThreadNameHandlerPreservesFaults(t *testing.T) {
 	for _, code := range []uint32{0xc0000005, 0xc000001d, 0xe06d7363} {
 		r := threadNameExceptionRecord{Code: code, Count: 3}

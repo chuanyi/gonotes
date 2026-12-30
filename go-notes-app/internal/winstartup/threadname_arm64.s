@@ -13,7 +13,7 @@ TEXT ·threadNameHandler(SB), NOSPLIT|NOFRAME, $0-0
 	CMP R2, R3
 	BNE done
 	MOVWU 4(R1), R2
-	CBNZ R2, done
+	TBNZ $0, R2, done
 	MOVD $-1, R0
 done:
 	RET
