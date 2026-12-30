@@ -2,7 +2,9 @@
 
 **One native Markdown editor for everything from a passing thought to a finished presentation.**
 
-[简体中文](README.md) · [Build on Windows](#run-on-windows) · [Sample workspace](docs/examples/City%20Sound%20Atlas) · [User guide](docs/user/README.md) · [Chrome clipper](go-notes-web-clipper/README.md) · [Changelog](CHANGELOG.md)
+**[Windows x64 installer (.exe)](https://github.com/chuanyi/gonotes/releases/latest/download/GoNotes-Setup-x64.exe) · [Portable edition (.zip)](https://github.com/chuanyi/gonotes/releases/latest/download/GoNotes-Portable-x64.zip) · [Releases and Chrome clipper](https://github.com/chuanyi/gonotes/releases/latest)**
+
+[简体中文](README.md) · [Build from source](#run-on-windows) · [Sample workspace](docs/examples/City%20Sound%20Atlas) · [User guide](docs/user/README.md) · [Chrome clipper](go-notes-web-clipper/README.md) · [Changelog](CHANGELOG.md)
 
 Open a folder and you have a knowledge base. Write articles, collect snippets, move cards across a Kanban board, map out ideas, sketch on a whiteboard and present your work. **Each view edits a Markdown file on disk.** Keep images alongside your notes and edit source code in the same window.
 
@@ -58,6 +60,8 @@ GoNotes uses Go and MyGo. These Windows x64 measurements depend on the hardware,
 - **Long documents** · Three fresh GoNotes 0.9.1 processes each opened a 1.03 MB synthetic Markdown file containing 10,000 headings and 10,000 paragraphs. Launch, first-screen capture and exit took **2.03–2.30 seconds** per run, including a 700 ms capture delay and PNG encoding.
 
 ## Run on Windows
+
+Run the installer or extract the entire portable archive and launch `GoNotes.exe`. These builds are unsigned. Windows may report an unknown publisher. Download updates manually from [GitHub Releases](https://github.com/chuanyi/gonotes/releases/latest). Check file hashes against [SHA256SUMS.txt](https://github.com/chuanyi/gonotes/releases/latest/download/SHA256SUMS.txt).
 
 Install Go 1.27.3 and open PowerShell at the repository root. The first build downloads the pinned modules, including MyGo.
 

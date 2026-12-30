@@ -2,7 +2,9 @@
 
 **一个原生 Markdown 编辑器，从随手记到项目交付。**
 
-[English](README.en.md) · [构建与启动](#在-windows-上运行) · [打开示例库](docs/examples/城市声音地图) · [上手指南](docs/user/README.md) · [Chrome 剪藏](go-notes-web-clipper/README.md) · [更新记录](CHANGELOG.md)
+**[Windows x64 安装包 (.exe)](https://github.com/chuanyi/gonotes/releases/latest/download/GoNotes-Setup-x64.exe) · [免安装便携版 (.zip)](https://github.com/chuanyi/gonotes/releases/latest/download/GoNotes-Portable-x64.zip) · [全部版本与剪藏扩展](https://github.com/chuanyi/gonotes/releases/latest)**
+
+[English](README.en.md) · [源码构建](#在-windows-上运行) · [打开示例库](docs/examples/城市声音地图) · [上手指南](docs/user/README.md) · [Chrome 剪藏](go-notes-web-clipper/README.md) · [更新记录](CHANGELOG.md)
 
 打开一个文件夹，它就是你的知识库。用 GoNotes 写长文、收集便签、拖动看板卡片、梳理脑图、画白板，再把成果做成幻灯片。**每种视图都直接编辑磁盘上的 Markdown 文件**，图片跟着文件夹走。你也可以在同一个窗口读写代码。
 
@@ -58,6 +60,8 @@ GoNotes 桌面端使用 Go 和 MyGo 构建。以下是 Windows x64 上的实测�
 - **长文** · 在 GoNotes 0.9.1 中，三个新进程分别打开一份 1.03 MB、含一万个标题和一万段正文的合成 Markdown。每次从启动到截取首屏并退出共 **2.03–2.30 秒**，含 700 毫秒的截图等待和 PNG 编码。此项计时覆盖整个流程。
 
 ## 在 Windows 上运行
+
+运行安装程序，或将便携包完整解压后启动 `GoNotes.exe`。当前版本未签名，Windows 可能提示未知发布者。请从 [GitHub Releases](https://github.com/chuanyi/gonotes/releases/latest) 获取新版并手动升级，下载文件的 SHA-256 校验值见 [SHA256SUMS.txt](https://github.com/chuanyi/gonotes/releases/latest/download/SHA256SUMS.txt)。
 
 安装 Go 1.27.3，在仓库根目录打开 PowerShell。首次构建会下载固定版本的依赖，无需另行克隆 MyGo。
 
